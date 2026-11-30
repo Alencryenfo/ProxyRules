@@ -104,13 +104,14 @@ const divider = (color = C.borderSoft) => ({
   children: [spacer()],
 });
 
-const timeDate = (date, size = 8.5, color = C.muted) => ({
-  type: "date",
-  date: date.toISOString(),
-  format: "time",
-  font: { size: Number(size), family: "Menlo" },
-  textColor: color,
-});
+function formatClock(date) {
+  const d = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(d.getTime())) return "--:--";
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+const timeDate = (date, size = 8.5, color = C.muted) =>
+  mono(formatClock(date), size, color, "regular");
 
 const pill = (label, color, bg, { size = 8.5, weight = "semibold", isMono = false, padding = [2, 6, 2, 6], borderRadius = 99, dotColor = null, borderColor = null } = {}) =>
   row(
@@ -683,10 +684,10 @@ function smallMiniMeter(label, pct, status) {
   return row(
     [
       mono(label, 7.5, C.muted, "medium"),
-      stack("row", [progressBar(pct, barColor(pct, status), 3)], { flex: 1 }),
+      stack("row", [progressBar(pct, barColor(pct, status), 3)], { flex: 1, height: 3 }),
       mono(formatPct(pct, true), 7.5, valueColor(pct, status), "semibold"),
     ],
-    { flex: 1, gap: 3 }
+    { flex: 1, height: 11, gap: 3 }
   );
 }
 
@@ -705,7 +706,8 @@ function smallAccountRow(acc) {
         [
           dot(st.dot, 5),
           platformBadge(acc.platform, true),
-          text(acc.name, 9.5, C.ink, "medium", { flex: 1, minScale: 0.6 }),
+          text(acc.name, 9.5, C.ink, "medium", { minScale: 0.6 }),
+          spacer(),
           rightNode,
         ],
         { gap: 4 }
@@ -715,7 +717,7 @@ function smallAccountRow(acc) {
           smallMiniMeter("5h", acc.fiveHour, acc.status),
           smallMiniMeter("7d", acc.sevenDay, acc.status),
         ],
-        { gap: 6 }
+        { height: 11, gap: 6 }
       ),
     ],
     {
@@ -829,17 +831,18 @@ function mediumTelemetryRow(acc) {
     row(
       [
         mono(label, 8, C.muted, "medium"),
-        stack("row", [progressBar(pct, barColor(pct, acc.status), 4)], { flex: 1 }),
+        stack("row", [progressBar(pct, barColor(pct, acc.status), 4)], { flex: 1, height: 4 }),
         row([spacer(), mono(formatPct(pct, true), 8.5, valueColor(pct, acc.status), "semibold")], { width: 26 }),
       ],
-      { width: 74, gap: 3 }
+      { width: 74, height: 14, gap: 3 }
     );
 
   return row(
     [
       dot(st.dot, 5),
       platformBadge(acc.platform, true),
-      text(acc.name, 9.5, C.ink, "medium", { flex: 1, minScale: 0.65 }),
+      text(acc.name, 9.5, C.ink, "medium", { minScale: 0.65 }),
+      spacer(),
       statusChip,
       meter("5h", acc.fiveHour),
       meter("7d", acc.sevenDay),
@@ -909,6 +912,7 @@ function kpiCard(label, value, sub, { valueColor: valColor = C.ink, accentDot = 
         [
           accentDot ? dot(accentDot, 5) : null,
           text(label, 8.5, C.secondary, "medium"),
+          spacer(),
         ],
         { gap: 4 }
       ),
@@ -919,7 +923,8 @@ function kpiCard(label, value, sub, { valueColor: valColor = C.ink, accentDot = 
     ],
     {
       flex: 1,
-      padding: [6, 8, 6, 8],
+      height: 54,
+      padding: [7, 8, 7, 8],
       gap: 2,
     }
   );
@@ -972,18 +977,19 @@ function buildKpiStrip(stats, includePoolCard = false) {
     );
   }
 
-  return row(cards, { gap: 6 });
+  return row(cards, { height: 54, gap: 6 });
 }
 
 function detailedMetricBlock(label, pct, resetObj, status, dense = false) {
   const resetText = resetObj ? resetObj.text : "—";
   const resetColor = resetObj && resetObj.expired ? C.muted : C.secondary;
+  const blockH = dense ? 22 : 25;
   return column(
     [
       row(
         [
           mono(label, dense ? 8.5 : 9, C.secondary, "semibold"),
-          mono(formatPct(pct), dense ? 11 : 13, valueColor(pct, status), "bold"),
+          mono(formatPct(pct), dense ? 10.5 : 12, valueColor(pct, status), "bold"),
           spacer(),
           mono(resetText, dense ? 8 : 8.5, resetColor, "regular"),
         ],
@@ -991,7 +997,7 @@ function detailedMetricBlock(label, pct, resetObj, status, dense = false) {
       ),
       progressBar(pct, barColor(pct, status), dense ? 4 : 5),
     ],
-    { flex: 1, gap: dense ? 2 : 3 }
+    { flex: 1, height: blockH, gap: dense ? 2 : 3 }
   );
 }
 
@@ -1001,10 +1007,10 @@ function fableMetricRow(acc, dense = false) {
     [
       mono("Fable", dense ? 8 : 8.5, C.secondary, "semibold"),
       mono(formatPct(acc.fable), dense ? 9.5 : 10.5, valueColor(acc.fable, acc.status), "bold"),
-      stack("row", [progressBar(acc.fable, barColor(acc.fable, acc.status), dense ? 4 : 5)], { flex: 1 }),
+      stack("row", [progressBar(acc.fable, barColor(acc.fable, acc.status), dense ? 4 : 5)], { flex: 1, height: dense ? 4 : 5 }),
       mono(resetText, dense ? 8 : 8.5, C.muted, "regular"),
     ],
-    { gap: 5 }
+    { height: dense ? 14 : 16, gap: 5 }
   );
 }
 
@@ -1013,7 +1019,8 @@ function detailedAccountCard(acc, { dense = false, showSample = true, cardFlex =
   const topRow = row(
     [
       platformBadge(acc.platform, false),
-      text(acc.name, dense ? 10 : 11, C.ink, "semibold", { flex: 1, minScale: 0.7 }),
+      text(acc.name, dense ? 10 : 11, C.ink, "semibold", { minScale: 0.65 }),
+      spacer(),
       pill(st.label, st.color, st.bg, {
         size: dense ? 8 : 8.5,
         isMono: acc.status === "cooling",
@@ -1021,7 +1028,7 @@ function detailedAccountCard(acc, { dense = false, showSample = true, cardFlex =
         padding: dense ? [1, 5, 1, 5] : [2, 6, 2, 6],
       }),
     ],
-    { gap: 6 }
+    { gap: 5 }
   );
 
   const metricsRow = row(
@@ -1029,7 +1036,7 @@ function detailedAccountCard(acc, { dense = false, showSample = true, cardFlex =
       detailedMetricBlock("5h", acc.fiveHour, acc.fiveHourReset, acc.status, dense),
       detailedMetricBlock("7d", acc.sevenDay, acc.sevenDayReset, acc.status, dense),
     ],
-    { gap: 10 }
+    { height: dense ? 22 : 25, gap: 10 }
   );
 
   const children = [topRow, metricsRow];
@@ -1037,6 +1044,7 @@ function detailedAccountCard(acc, { dense = false, showSample = true, cardFlex =
     children.push(fableMetricRow(acc, dense));
   }
   if (showSample && acc.sampleMeta) {
+    if (cardFlex) children.push(spacer());
     children.push(
       row(
         [
@@ -1050,8 +1058,8 @@ function detailedAccountCard(acc, { dense = false, showSample = true, cardFlex =
 
   return surfaceCard(children, {
     ...(cardFlex ? { flex: 1 } : {}),
-    padding: dense ? [5, 9, 5, 9] : [8, 10, 8, 10],
-    gap: dense ? 3 : 5,
+    padding: dense ? [5, 9, 5, 9] : [6, 10, 6, 10],
+    gap: dense ? 3 : 4,
   });
 }
 
@@ -1085,8 +1093,8 @@ function renderLarge(title, scope, host, accounts, stats, updated, makeWidget) {
 
   const kpiStrip = buildKpiStrip(stats, false);
   const accountList = column(
-    visible.map(acc => detailedAccountCard(acc, { dense, showSample, cardFlex: false })),
-    { gap: dense ? 4 : 7 }
+    visible.map(acc => detailedAccountCard(acc, { dense, showSample, cardFlex: visible.length <= 3 })),
+    { flex: 1, gap: dense ? 5 : 7 }
   );
 
   const footer = row(
@@ -1099,10 +1107,10 @@ function renderLarge(title, scope, host, accounts, stats, updated, makeWidget) {
     { gap: 4 }
   );
 
-  return makeWidget([header, kpiStrip, accountList, spacer(), footer], {
+  return makeWidget([header, kpiStrip, accountList, footer], {
     backgroundColor: C.bg,
-    padding: [11, 12, 9, 12],
-    gap: dense ? 5 : 7,
+    padding: [11, 12, 10, 12],
+    gap: dense ? 6 : 8,
   });
 }
 
@@ -1142,7 +1150,7 @@ function renderExtraLarge(title, scope, host, accounts, stats, updated, makeWidg
     const rightCard = visible[i + 1]
       ? detailedAccountCard(visible[i + 1], { dense, showSample: true, cardFlex: true })
       : column([spacer()], { flex: 1 });
-    gridRows.push(row([leftCard, rightCard], { gap: 8, alignItems: "start" }));
+    gridRows.push(row([leftCard, rightCard], { flex: 1, gap: 8, alignItems: "center" }));
   }
 
   const footer = row(
@@ -1155,7 +1163,7 @@ function renderExtraLarge(title, scope, host, accounts, stats, updated, makeWidg
     { gap: 4 }
   );
 
-  return makeWidget([header, kpiStrip, column(gridRows, { gap: dense ? 6 : 8 }), spacer(), footer], {
+  return makeWidget([header, kpiStrip, column(gridRows, { flex: 1, gap: dense ? 6 : 8 }), footer], {
     backgroundColor: C.bg,
     padding: [13, 15, 11, 15],
     gap: 8,
@@ -1182,7 +1190,8 @@ function renderAccessoryRectangular(accounts, makeWidget) {
       [
         symbol(st.symbol, 7, st.dot),
         mono(p.short, 9, p.color, "bold"),
-        text(acc.name, 9.5, C.ink, "medium", { flex: 1, minScale: 0.6 }),
+        text(acc.name, 9.5, C.ink, "medium", { minScale: 0.6 }),
+        spacer(),
         mono(rightText, 9, acc.status === "cooling" ? C.amber : C.ink, "semibold"),
       ],
       { gap: 4 }

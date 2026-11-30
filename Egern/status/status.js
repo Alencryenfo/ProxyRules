@@ -161,13 +161,13 @@ const mono = (value, size, color, weight = "regular", props = {}) => ({
   ...props,
 });
 
-const timeNode = (date, size, color) => ({
-  type: "date",
-  date: date.toISOString(),
-  format: "time",
-  font: { size: Number(size), family: "Menlo" },
-  textColor: color,
-});
+function formatClock(date) {
+  const d = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(d.getTime())) return "--:--";
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+const timeNode = (date, size, color) => mono(formatClock(date), size, color, "regular");
 
 const stack = (direction, children, props = {}) => ({
   type: "stack",
@@ -474,7 +474,8 @@ function emptyRouteCard(route, opts = {}) {
       row(
         [
           dot(5.5, C.muted),
-          column([text(route.name, titleSize, C.ink, "semibold")], { flex: 1 }),
+          text(route.name, titleSize, C.ink, "semibold"),
+          spacer(),
           badge("未配置", C.muted, C.surfaceAlt, { size: 8, bordered: true }),
         ],
         { gap: 5 },
@@ -555,6 +556,7 @@ function serviceGridExtraLarge(route) {
       ],
       {
         flex: 1,
+        height: 24,
         gap: 4,
         padding: [5, 7, 5, 7],
         backgroundColor: C.surfaceAlt,
@@ -570,9 +572,9 @@ function serviceGridExtraLarge(route) {
   for (let i = 0; i < items.length; i += cols) {
     const slice = items.slice(i, i + cols);
     while (slice.length < cols) {
-      slice.push(row([spacer()], { flex: 1 }));
+      slice.push(row([spacer()], { flex: 1, height: 24 }));
     }
-    rows.push(row(slice, { gap: 6 }));
+    rows.push(row(slice, { height: 24, gap: 6 }));
   }
   return column(rows, { gap: 6 });
 }
@@ -594,7 +596,8 @@ function smallRouteCard(route, mask) {
       row(
         [
           dot(5, status.color),
-          column([text(route.name, 10.5, C.ink, "semibold")], { flex: 1 }),
+          text(route.name, 10.5, C.ink, "semibold"),
+          spacer(),
           mono(latency.label, 9.5, latency.color, "medium"),
         ],
         { gap: 4 },
@@ -602,14 +605,16 @@ function smallRouteCard(route, mask) {
       row(
         [
           ccFlag ? text(ccFlag, 10.5, C.ink) : null,
-          column([mono(exit ? showIP(exit.ip, mask) : "异常", 11.5, exit ? C.ink : C.secondary, "semibold")], { flex: 1 }),
+          mono(exit ? showIP(exit.ip, mask) : "异常", 11.5, exit ? C.ink : C.secondary, "semibold"),
+          spacer(),
         ],
         { gap: 4 },
       ),
       spacer(),
       row(
         [
-          column([text(where || "未知", 8.5, C.secondary)], { flex: 1 }),
+          text(where || "未知", 8.5, C.secondary),
+          spacer(),
           stats
             ? badge(stats.ratio, stats.color, stats.bg, {
                 size: 8,
@@ -656,8 +661,9 @@ function mediumLocalCard(local, direct, directPing, mask, updated) {
               text(local.title, 10, C.ink, "semibold"),
               text(local.sub, 8, C.secondary),
             ],
-            { flex: 1, gap: 0.5 },
+            { gap: 0.5 },
           ),
+          spacer(),
         ],
         { gap: 5 },
       ),
@@ -723,7 +729,8 @@ function mediumRouteCard(route, mask) {
       divider(),
       row(
         [
-          column([text(where || "未知", 8.5, C.secondary, "regular", { minScale: 0.65 })], { flex: 1 }),
+          text(where || "未知", 8.5, C.secondary, "regular", { minScale: 0.65 }),
+          spacer(),
           serviceMicroRow(route),
         ],
         { gap: 5 },
@@ -781,7 +788,8 @@ function directStripLarge(local, direct, directPing, mask) {
           text("直连", 9.5, C.muted, "medium"),
           ccFlag ? text(ccFlag, 11, C.ink) : null,
           mono(direct ? showIP(direct.ip, mask) : "异常", 11.5, direct ? C.ink : C.secondary, "semibold"),
-          column([text(where || "未知", 9.5, C.secondary)], { flex: 1 }),
+          text(where || "未知", 9.5, C.secondary),
+          spacer(),
           badge(latency.label, latency.color, latency.bg, { size: 9, mono: true, padding: [1.5, 5.5, 1.5, 5.5] }),
         ],
         { gap: 5 },
@@ -843,7 +851,8 @@ function largeRouteCard(route, mask) {
       ),
       row(
         [
-          column([text(where || "地区未知", 9.5, C.secondary)], { flex: 1 }),
+          text(where || "地区未知", 9.5, C.secondary),
+          spacer(),
           stats ? mono(stats.ratio, 9, stats.color, "medium") : null,
         ],
         { gap: 6 },
@@ -891,7 +900,7 @@ function directStripExtraLarge(local, direct, directPing, mask) {
               ),
               text(where || "地区未知", 9.5, C.secondary),
             ],
-            { flex: 2, gap: 2 },
+            { flex: 2, height: 44, gap: 2 },
           ),
           vDivider(),
           column(
@@ -900,7 +909,7 @@ function directStripExtraLarge(local, direct, directPing, mask) {
               mono(latency.label, 13.5, latency.color, "semibold"),
               mono("DIRECT", 8.5, C.muted),
             ],
-            { flex: 1, gap: 2 },
+            { flex: 1, height: 44, gap: 2 },
           ),
           vDivider(),
           column(
@@ -909,7 +918,7 @@ function directStripExtraLarge(local, direct, directPing, mask) {
               mono(local.ip, 12.5, C.ink, "medium", { minScale: 0.65 }),
               text(local.sub || local.title, 9.5, C.secondary),
             ],
-            { flex: 1, gap: 2 },
+            { flex: 1, height: 44, gap: 2 },
           ),
           vDivider(),
           column(
@@ -918,10 +927,10 @@ function directStripExtraLarge(local, direct, directPing, mask) {
               text(local.ipv6 ? "可用" : "无", 13, local.ipv6 ? C.green : C.muted, "semibold"),
               text(local.title, 9.5, C.secondary),
             ],
-            { flex: 1, gap: 2 },
+            { flex: 1, height: 44, gap: 2 },
           ),
         ],
-        { gap: 12, alignItems: "center" },
+        { height: 44, gap: 12, alignItems: "center" },
       ),
     ],
     { padding: [10, 14, 10, 14] },
@@ -963,7 +972,8 @@ function extraLargeRouteCard(route, mask) {
       ),
       row(
         [
-          column([text(where || "地区未知", 10.5, C.secondary)], { flex: 1 }),
+          text(where || "地区未知", 10.5, C.secondary),
+          spacer(),
           exit?.cc ? mono(exit.cc.toUpperCase(), 9.5, C.muted, "medium") : null,
         ],
         { gap: 6 },
@@ -1005,7 +1015,8 @@ function accessoryRectRow(route) {
     return row(
       [
         dot(5.5, C.muted),
-        column([text(route.name, 11.5, C.ink, "medium")], { flex: 1 }),
+        text(route.name, 11.5, C.ink, "medium"),
+        spacer(),
         text("未配置", 10.5, C.muted),
       ],
       { gap: 5 },

@@ -90,15 +90,13 @@ const mono = (value, size, color, weight = "regular", props = {}) => ({
   ...props,
 });
 
-const timeDate = (iso, size, color) => ({
-  type: "date",
-  date: iso,
-  format: "time",
-  font: { family: "Menlo", size: Number(size), weight: "regular" },
-  textColor: color,
-  maxLines: 1,
-  minScale: 0.7,
-});
+function formatClock(iso) {
+  const d = iso instanceof Date ? iso : new Date(iso);
+  if (Number.isNaN(d.getTime())) return "--:--";
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+const timeDate = (iso, size, color) => mono(formatClock(iso), size, color, "regular");
 
 const symbol = (name, size, color) => ({
   type: "image",
@@ -608,7 +606,7 @@ function kpiCell(label, value, color = C.ink) {
       text(label, 8.5, C.muted, "medium"),
       mono(value, 12.5, color, "bold", { minScale: 0.65 }),
     ],
-    { flex: 1, alignItems: "center", gap: 1 },
+    { flex: 1, height: 28, alignItems: "center", gap: 1 },
   );
 }
 
@@ -645,7 +643,7 @@ function kpiStrip(state) {
           vDivider(22),
           kpiCell(fourthLabel, fourthVal, fourthColor),
         ],
-        { gap: 2 },
+        { height: 28, gap: 2 },
       ),
     ],
     { padding: [6, 4, 6, 4], borderRadius: 10 },
@@ -676,7 +674,8 @@ function quotaRowCompact(q, showSubline = true) {
   const topLine = row(
     [
       dot(5, q.scope.key ? q.scope.color : C.secondary),
-      text(q.compactTitle, 9.5, C.ink, "medium", { flex: 1, minScale: 0.7 }),
+      text(q.compactTitle, 9.5, C.ink, "medium", { minScale: 0.7 }),
+      spacer(),
       q.resetCompact ? mono(q.resetCompact, 8, C.muted) : null,
       mono(q.pctLabel, 9.5, q.tone.color, "bold"),
     ],
@@ -805,7 +804,8 @@ function requestRowCompact(item) {
     [
       dot(5, item.tone),
       mono(item.statusLabel, 8.5, item.tone, "semibold"),
-      mono(item.compactModel, 9, C.ink, "regular", { flex: 1, minScale: 0.65 }),
+      mono(item.compactModel, 9, C.ink, "regular", { minScale: 0.65 }),
+      spacer(),
       mono(fmtDuration(item.durationMs), 8.5, C.secondary),
       mono(fmtUsd(item.costUsd, "compact"), 8.5, C.ink, "semibold"),
       mono(item.ago, 8, C.muted),
@@ -828,14 +828,16 @@ function requestRowDetailed(item) {
           dot(5, item.tone),
           mono(item.statusLabel, 9, item.tone, "semibold"),
           item.proto.key ? pill(item.proto.badge, item.proto.color, item.proto.bg, 7.5) : null,
-          mono(item.fullModel, 9.5, C.ink, "semibold", { flex: 1, minScale: 0.65 }),
+          mono(item.fullModel, 9.5, C.ink, "semibold", { minScale: 0.65 }),
+          spacer(),
           mono(fmtUsd(item.costUsd, "compact"), 9.5, C.ink, "bold"),
           mono(item.ago, 8.5, C.muted),
         ],
         { gap: 5 },
       ),
       row([
-        mono(detailParts || "—", 8.5, C.secondary, "regular", { flex: 1, minScale: 0.7 }),
+        mono(detailParts || "—", 8.5, C.secondary, "regular", { minScale: 0.7 }),
+        spacer(),
       ]),
     ],
     { gap: 2 },
@@ -893,7 +895,8 @@ function renderSmall(state) {
   const topBar = row(
     [
       dot(6, overallDotColor(state)),
-      text(state.title, 12.5, C.ink, "semibold", { flex: 1, minScale: 0.7 }),
+      text(state.title, 12.5, C.ink, "semibold", { minScale: 0.7 }),
+      spacer(),
       pill(badge.label, badge.color, badge.bg, 8.5, true),
     ],
     { gap: 5 },
@@ -909,7 +912,8 @@ function renderSmall(state) {
       [
         row([
           dot(5, q.scope.key ? q.scope.color : C.secondary),
-          text(q.title, 10, C.secondary, "semibold", { flex: 1 }),
+          text(q.title, 10, C.secondary, "semibold"),
+          spacer(),
           q.resetCompact ? mono(q.resetCompact, 8.5, C.muted) : null,
         ], { gap: 4 }),
         row([
@@ -1004,7 +1008,8 @@ function renderMedium(state) {
       row(
         [
           dot(6, overallDotColor(state)),
-          text(state.title, 12, C.ink, "semibold", { flex: 1, minScale: 0.7 }),
+          text(state.title, 12, C.ink, "semibold", { minScale: 0.7 }),
+          spacer(),
           pill(badge.label, badge.color, badge.bg, 8, true),
         ],
         { gap: 4 },
@@ -1280,7 +1285,7 @@ function renderAccessoryRectangular(state) {
       spacer(),
       column(
         [
-          row([text(state.title, 11.5, C.ink, "bold", { flex: 1 }), mono(rightMeta, 9.5, C.secondary, "semibold")], { gap: 4 }),
+          row([text(state.title, 11.5, C.ink, "bold"), spacer(), mono(rightMeta, 9.5, C.secondary, "semibold")], { gap: 4 }),
           mono(line2, 10, C.ink, "medium"),
           mono(line3, 9.5, C.secondary, "regular"),
         ],
@@ -1447,7 +1452,7 @@ function renderError(family, title, info, updatedIso) {
         spacer(),
         column(
           [
-            row([text(title, 11.5, C.ink, "bold", { flex: 1 }), mono(err.short, 9.5, C.secondary, "semibold")], { gap: 4 }),
+            row([text(title, 11.5, C.ink, "bold"), spacer(), mono(err.short, 9.5, C.secondary, "semibold")], { gap: 4 }),
             text(err.headline, 10, C.ink, "semibold"),
             text(err.detail, 9, C.secondary, "regular"),
           ],
@@ -1468,7 +1473,8 @@ function renderError(family, title, info, updatedIso) {
           row(
             [
               dot(6, err.color),
-              text(title, isSmall ? 12 : 13, C.ink, "semibold", { flex: 1 }),
+              text(title, isSmall ? 12 : 13, C.ink, "semibold"),
+              spacer(),
               pill(err.badge, err.color, err.bg, 8.5, true),
             ],
             { gap: 5 },
