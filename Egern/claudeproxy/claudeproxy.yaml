@@ -1,0 +1,41 @@
+name: "ClaudeProxy 状态"
+description: "ClaudeProxy 账号池额度与 Key 实时使用状态，适配全尺寸桌面与锁屏小组件"
+
+scriptings:
+  - generic:
+      name: "claudeproxy-accounts"
+      script_url: "https://raw.githubusercontent.com/Alencryenfo/ProxyRules/main/Egern/claudeproxy/accounts.js"
+      timeout: 20
+  - generic:
+      name: "claudeproxy-usage"
+      script_url: "https://raw.githubusercontent.com/Alencryenfo/ProxyRules/main/Egern/claudeproxy/usage.js"
+      timeout: 20
+
+widgets:
+  - name: "ClaudeProxy 账号池"
+    script_name: "claudeproxy-accounts"
+    env:
+      # ClaudeProxy 服务地址（必填，例如 https://cp.example.com，勿加 /v1 后缀）
+      BASE_URL: ""
+      # ClaudeProxy API Key（必填，sk-cp-...，建议在 Egern 模块 env 中统一填写）
+      API_KEY: ""
+      # 可选：指定请求使用的 Egern 策略组名称，留空走默认规则
+      POLICY: ""
+      # 可选：自定义小组件标题，留空显示「账号池」
+      TITLE: ""
+      # 可选：建议刷新间隔（分钟，1-60），默认 5
+      REFRESH_MINUTES: ""
+
+  - name: "ClaudeProxy Key 状态"
+    script_name: "claudeproxy-usage"
+    env:
+      # ClaudeProxy 服务地址（必填，例如 https://cp.example.com，勿加 /v1 后缀）
+      BASE_URL: ""
+      # ClaudeProxy API Key（必填，sk-cp-...，建议在 Egern 模块 env 中统一填写）
+      API_KEY: ""
+      # 可选：指定请求使用的 Egern 策略组名称，留空走默认规则
+      POLICY: ""
+      # 可选：自定义小组件标题，留空自动使用 Key 名称
+      TITLE: ""
+      # 可选：建议刷新间隔（分钟，1-60），默认 5
+      REFRESH_MINUTES: ""
