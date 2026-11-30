@@ -1,0 +1,6 @@
+# 自定义网盘规则，构建时合并到 cloud-drive 规则集（Clash / Loon 共用）
+payload:
+  # Google Drive 桌面端
+  - DOMAIN,drivefrontend-pa.googleapis.com
+  - DOMAIN,appsitemsuggest-pa.googleapis.com
+  - DOMAIN,signaler-pa.googleapis.com
