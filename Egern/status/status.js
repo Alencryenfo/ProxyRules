@@ -191,7 +191,7 @@ const divider = () => ({
   children: [{ type: "spacer" }],
 });
 
-const vDivider = (height = 38) => ({
+const vDivider = (height = 42) => ({
   type: "stack",
   direction: "column",
   width: 0.5,
@@ -205,25 +205,25 @@ const card = (children, props = {}) =>
     backgroundColor: C.surface,
     borderWidth: 1,
     borderColor: C.border,
-    borderRadius: 10,
+    borderRadius: 14,
     ...props,
   });
 
 function badge(label, color, bg, opts = {}) {
-  const size = opts.size || 8;
+  const size = opts.size || 10;
   const weight = opts.weight || "medium";
   const labelNode = opts.mono
     ? mono(label, size, color, weight, { minScale: 0.75 })
     : text(label, size, color, weight, { minScale: 0.75 });
   const content = [];
-  if (opts.dotColor) content.push(dot(opts.dotSize || 4.5, opts.dotColor));
-  if (opts.icon) content.push(symbol(opts.icon, opts.iconSize || 9, color));
+  if (opts.dotColor) content.push(dot(opts.dotSize || 5, opts.dotColor));
+  if (opts.icon) content.push(symbol(opts.icon, opts.iconSize || 10.5, color));
   content.push(labelNode);
   return row(content, {
-    gap: opts.gap ?? 3,
-    padding: opts.padding || [1.5, 5, 1.5, 5],
+    gap: opts.gap ?? 3.5,
+    padding: opts.padding || [2, 6, 2, 6],
     backgroundColor: bg,
-    borderRadius: opts.borderRadius ?? 5,
+    borderRadius: opts.borderRadius ?? 6,
     ...(opts.bordered ? { borderWidth: 0.5, borderColor: C.border } : {}),
   });
 }
@@ -444,11 +444,16 @@ function serviceTone(state) {
   return { color: C.amber, bg: C.amberBg, label: "异常" };
 }
 
-function kindBadge(kind, size = 7.5) {
+function kindBadge(kind, size = 10, opts = {}) {
   if (!kind) return null;
-  if (kind === "非机房") return badge(kind, C.green, C.greenBg, { size, padding: [1.5, 4.5, 1.5, 4.5] });
-  if (kind === "移动") return badge(kind, C.blue, C.blueBg, { size, padding: [1.5, 4.5, 1.5, 4.5] });
-  return badge(kind, C.amber, C.amberBg, { size, padding: [1.5, 4.5, 1.5, 4.5] });
+  const style = {
+    size,
+    padding: opts.padding || [1.5, 5, 1.5, 5],
+    borderRadius: opts.borderRadius ?? 5,
+  };
+  if (kind === "非机房") return badge(kind, C.green, C.greenBg, style);
+  if (kind === "移动") return badge(kind, C.blue, C.blueBg, style);
+  return badge(kind, C.amber, C.amberBg, style);
 }
 
 function serviceStats(route) {
@@ -465,35 +470,47 @@ function locationText(exit) {
   return [exit.city, shortName(exit.isp)].filter(Boolean).join(" · ");
 }
 
+function compactLocation(exit) {
+  if (!exit) return "";
+  return exit.city || exit.cc || "";
+}
+
 // Reusable UI blocks.
 function emptyRouteCard(route, opts = {}) {
-  const padding = opts.padding || [8, 10, 8, 10];
-  const titleSize = opts.titleSize || 11;
+  const borderRadius = opts.borderRadius ?? 14;
+  const padding = opts.padding || [10, 12, 10, 12];
+  const titleSize = opts.titleSize || 12;
+  const badgeSize = opts.badgeSize || 10;
   return card(
     [
       row(
         [
-          dot(5.5, C.muted),
+          dot(6, C.muted),
           text(route.name, titleSize, C.ink, "semibold"),
           spacer(),
-          badge("未配置", C.muted, C.surfaceAlt, { size: 8, bordered: true }),
+          badge("未配置", C.muted, C.surfaceAlt, {
+            size: badgeSize,
+            padding: [1.5, 5.5, 1.5, 5.5],
+            borderRadius: 5,
+            bordered: true,
+          }),
         ],
         { gap: 5 },
       ),
       spacer(),
-      mono(`POLICY_${route.index}`, opts.codeSize || 10.5, C.secondary, "medium"),
-      text("在模块 env 中配置策略组名称", opts.hintSize || 8.5, C.muted),
+      mono(`POLICY_${route.index}`, opts.codeSize || 11, C.secondary, "medium"),
+      text("在模块 env 中配置策略组名称", opts.hintSize || 10, C.muted),
     ],
-    { flex: 1, padding, gap: 3 },
+    { flex: 1, borderRadius, padding, gap: 3 },
   );
 }
 
-function kvMono(label, value, valueColor = C.ink, size = 8.5) {
+function kvMono(label, value, valueColor = C.ink, size = 10) {
   return row(
     [
       text(label, size, C.muted, "regular"),
       spacer(),
-      mono(value, size, valueColor, "medium", { minScale: 0.55 }),
+      mono(value, size, valueColor, "medium", { minScale: 0.7 }),
     ],
     { gap: 4 },
   );
@@ -507,19 +524,19 @@ function serviceMicroRow(route) {
       const tone = serviceTone(state);
       const prefix = state === "blocked" ? "×" : state === "fail" ? "?" : "";
       return badge(`${prefix}${SERVICES[key].label}`, tone.color, tone.bg, {
-        size: 7.5,
+        size: 9.5,
         weight: "medium",
-        padding: [1.5, 4, 1.5, 4],
-        borderRadius: 4,
+        padding: [1.5, 4.5, 1.5, 4.5],
+        borderRadius: 4.5,
       });
     }),
-    { gap: 2.5 },
+    { gap: 3 },
   );
 }
 
 function serviceMatrixRow(route, useFullName = false) {
   if (!route.services.length) {
-    return text("未启用服务检测", 9, C.muted);
+    return text("未启用服务检测", 10, C.muted);
   }
   return row(
     route.services.map((key, idx) => {
@@ -527,40 +544,40 @@ function serviceMatrixRow(route, useFullName = false) {
       const tone = serviceTone(state);
       const title = useFullName ? SERVICES[key].name : SERVICES[key].label;
       return badge(title, tone.color, tone.bg, {
-        size: 8.5,
+        size: 10,
         weight: "medium",
         dotColor: tone.color,
-        dotSize: 4.5,
-        gap: 3.5,
-        padding: [2, 5.5, 2, 5.5],
-        borderRadius: 5,
+        dotSize: 5,
+        gap: 4,
+        padding: [2.5, 6.5, 2.5, 6.5],
+        borderRadius: 5.5,
       });
     }),
-    { gap: 4.5 },
+    { gap: 5 },
   );
 }
 
 function serviceGridExtraLarge(route) {
   if (!route.services.length) {
-    return text("未启用服务检测", 10, C.muted);
+    return text("未启用服务检测", 11, C.muted);
   }
   const items = route.services.map((key, idx) => {
     const state = route.states[idx];
     const tone = serviceTone(state);
     return row(
       [
-        dot(4.5, tone.color),
-        text(SERVICES[key].name, 9.5, C.ink, "medium", { minScale: 0.7 }),
+        dot(5.5, tone.color),
+        text(SERVICES[key].name, 11, C.ink, "medium", { minScale: 0.7 }),
         spacer(),
-        text(tone.label, 8.5, tone.color, "medium"),
+        text(tone.label, 10.5, tone.color, "semibold"),
       ],
       {
         flex: 1,
-        height: 24,
-        gap: 4,
-        padding: [5, 7, 5, 7],
+        height: 28,
+        gap: 4.5,
+        padding: [5, 8, 5, 8],
         backgroundColor: C.surfaceAlt,
-        borderRadius: 6,
+        borderRadius: 7,
         borderWidth: 0.5,
         borderColor: C.border,
       },
@@ -572,22 +589,29 @@ function serviceGridExtraLarge(route) {
   for (let i = 0; i < items.length; i += cols) {
     const slice = items.slice(i, i + cols);
     while (slice.length < cols) {
-      slice.push(row([spacer()], { flex: 1, height: 24 }));
+      slice.push(row([spacer()], { flex: 1, height: 28 }));
     }
-    rows.push(row(slice, { height: 24, gap: 6 }));
+    rows.push(row(slice, { height: 28, gap: 6 }));
   }
   return column(rows, { gap: 6 });
 }
 
-// 1. systemSmall: two stacked Vercel-bordered route cards.
+// 1. systemSmall: concentric dual route cards.
 function smallRouteCard(route, mask) {
   if (!route.policy) {
-    return emptyRouteCard(route, { padding: [6, 8, 6, 8], titleSize: 10.5, codeSize: 9.5, hintSize: 8 });
+    return emptyRouteCard(route, {
+      borderRadius: "auto",
+      padding: [8, 11, 8, 11],
+      titleSize: 12,
+      badgeSize: 10,
+      codeSize: 11,
+      hintSize: 10,
+    });
   }
   const status = routeStatus(route);
   const latency = latencyView(route.ping);
   const exit = route.exit;
-  const where = locationText(exit);
+  const city = compactLocation(exit);
   const stats = serviceStats(route);
   const ccFlag = flag(exit?.cc);
 
@@ -595,17 +619,17 @@ function smallRouteCard(route, mask) {
     [
       row(
         [
-          dot(5, status.color),
-          text(route.name, 10.5, C.ink, "semibold"),
+          dot(6, status.color),
+          text(route.name, 12, C.ink, "semibold"),
           spacer(),
-          mono(latency.label, 9.5, latency.color, "medium"),
+          mono(latency.label, 11, latency.color, "semibold"),
         ],
-        { gap: 4 },
+        { gap: 4.5 },
       ),
       row(
         [
-          ccFlag ? text(ccFlag, 10.5, C.ink) : null,
-          mono(exit ? showIP(exit.ip, mask) : "异常", 11.5, exit ? C.ink : C.secondary, "semibold"),
+          ccFlag ? text(ccFlag, 12, C.ink) : null,
+          mono(exit ? showIP(exit.ip, mask) : "异常", 13, exit ? C.ink : C.secondary, "bold", { minScale: 0.65 }),
           spacer(),
         ],
         { gap: 4 },
@@ -613,41 +637,44 @@ function smallRouteCard(route, mask) {
       spacer(),
       row(
         [
-          text(where || "未知", 8.5, C.secondary),
+          text(city || "未知", 10, C.secondary),
           spacer(),
           stats
             ? badge(stats.ratio, stats.color, stats.bg, {
-                size: 8,
+                size: 10,
+                weight: "bold",
                 mono: true,
-                padding: [1.5, 5, 1.5, 5],
+                padding: [1.5, 5.5, 1.5, 5.5],
+                borderRadius: 5,
               })
             : null,
         ],
         { gap: 4 },
       ),
     ],
-    { flex: 1, padding: [6, 8, 6, 8], gap: 2 },
+    { flex: 1, borderRadius: "auto", padding: [8, 11, 8, 11], gap: 2 },
   );
 }
 
 function renderSmall(results, mask) {
   return {
     backgroundColor: C.bg,
-    padding: 9,
-    gap: 6,
+    padding: 10,
+    gap: 7,
     children: results.map(route => smallRouteCard(route, mask)),
   };
 }
 
-// 2. systemMedium: left 1/3 local telemetry card + right 2/3 two route cards.
+// 2. systemMedium: concentric 1/3 local telemetry card + 2/3 two route cards.
 function mediumLocalCard(local, direct, directPing, mask, updated) {
   const latency = latencyView(directPing);
-  const where = direct ? [flag(direct.cc), direct.city, shortName(direct.isp)].filter(Boolean).join(" ") : "";
+  const titleLabel = local.title === "蜂窝网络" ? "蜂窝" : local.title;
+  const where = direct ? [flag(direct.cc), direct.city || shortName(direct.isp) || direct.cc].filter(Boolean).join(" ") : "";
 
-  const iconBox = row([spacer(), symbol(local.symbol, 10, C.blue), spacer()], {
-    width: 19,
-    height: 19,
-    borderRadius: 5,
+  const iconBox = row([spacer(), symbol(local.symbol, 11, C.blue), spacer()], {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
     backgroundColor: C.blueBg,
   });
 
@@ -658,8 +685,8 @@ function mediumLocalCard(local, direct, directPing, mask, updated) {
           iconBox,
           column(
             [
-              text(local.title, 10, C.ink, "semibold"),
-              text(local.sub, 8, C.secondary),
+              text(titleLabel, 11.5, C.ink, "semibold"),
+              text(local.sub, 9.5, C.secondary),
             ],
             { gap: 0.5 },
           ),
@@ -667,61 +694,66 @@ function mediumLocalCard(local, direct, directPing, mask, updated) {
         ],
         { gap: 5 },
       ),
-      spacer(),
       column(
         [
-          text("直连", 7.5, C.muted, "medium"),
-          mono(direct ? showIP(direct.ip, mask) : "异常", 10.5, direct ? C.ink : C.secondary, "semibold", {
+          text("直连", 9.5, C.muted, "medium"),
+          mono(direct ? showIP(direct.ip, mask) : "异常", 11.5, direct ? C.ink : C.secondary, "bold", {
             minScale: 0.6,
           }),
-          text(where || "未知", 8, C.secondary, "regular", { minScale: 0.65 }),
+          text(where || "未知", 9.5, C.secondary, "regular", { minScale: 0.65 }),
         ],
-        { gap: 1 },
+        { gap: 1.5 },
       ),
       divider(),
       column(
         [
-          kvMono("延迟", latency.shortLabel, latency.color, 8),
-          kvMono("内网", local.ip, C.ink, 8),
-          kvMono("IPv6", local.ipv6 ? "可用" : "无", local.ipv6 ? C.green : C.muted, 8),
+          kvMono("延迟", latency.shortLabel, latency.color, 10),
+          kvMono("IPv6", local.ipv6 ? "可用" : "无", local.ipv6 ? C.green : C.muted, 10),
         ],
-        { gap: 2 },
+        { gap: 2.5 },
       ),
       spacer(),
-      row([text("本机", 7.5, C.muted), spacer(), timeNode(updated, 7.5, C.muted)], { gap: 4 }),
+      row([text("本机", 9.5, C.muted), spacer(), timeNode(updated, 9.5, C.muted)], { gap: 4 }),
     ],
-    { flex: 1, padding: [7, 8, 6, 8], gap: 2.5 },
+    { flex: 1, borderRadius: "auto", padding: [9, 10, 9, 10], gap: 3 },
   );
 }
 
 function mediumRouteCard(route, mask) {
   if (!route.policy) {
-    return emptyRouteCard(route, { padding: [6, 9, 6, 9], titleSize: 10.5, codeSize: 10, hintSize: 8.5 });
+    return emptyRouteCard(route, {
+      borderRadius: "auto",
+      padding: [8, 11, 8, 11],
+      titleSize: 12,
+      badgeSize: 10,
+      codeSize: 11,
+      hintSize: 10,
+    });
   }
   const status = routeStatus(route);
   const latency = latencyView(route.ping);
   const exit = route.exit;
-  const where = locationText(exit);
+  const city = compactLocation(exit);
   const ccFlag = flag(exit?.cc);
 
   return card(
     [
       row(
         [
-          dot(5.5, status.color),
-          text(route.name, 10.5, C.ink, "semibold", { minScale: 0.7 }),
-          kindBadge(exit?.kind, 7.5),
+          dot(6, status.color),
+          text(route.name, 12, C.ink, "semibold", { minScale: 0.7 }),
+          kindBadge(exit?.kind, 9.5, { padding: [1.5, 4.5, 1.5, 4.5], borderRadius: 4.5 }),
           spacer(),
-          mono(latency.label, 9.5, latency.color, "medium"),
+          mono(latency.label, 11, latency.color, "semibold"),
         ],
-        { gap: 4 },
+        { gap: 4.5 },
       ),
       row(
         [
-          ccFlag ? text(ccFlag, 10.5, C.ink) : null,
-          mono(exit ? showIP(exit.ip, mask) : "异常", 11.5, exit ? C.ink : C.secondary, "semibold", { minScale: 0.65 }),
+          ccFlag ? text(ccFlag, 12, C.ink) : null,
+          mono(exit ? showIP(exit.ip, mask) : "异常", 13, exit ? C.ink : C.secondary, "bold", { minScale: 0.65 }),
           spacer(),
-          exit?.asn ? mono(exit.asn, 8.5, C.muted, "regular") : null,
+          exit?.asn ? mono(exit.asn, 10, C.muted, "regular") : null,
         ],
         { gap: 4 },
       ),
@@ -729,26 +761,26 @@ function mediumRouteCard(route, mask) {
       divider(),
       row(
         [
-          text(where || "未知", 8.5, C.secondary, "regular", { minScale: 0.65 }),
+          text(city || "未知", 10, C.secondary, "regular", { minScale: 0.7 }),
           spacer(),
           serviceMicroRow(route),
         ],
         { gap: 5 },
       ),
     ],
-    { flex: 1, padding: [6, 9, 6, 9], gap: 2 },
+    { flex: 1, borderRadius: "auto", padding: [8, 11, 8, 11], gap: 2 },
   );
 }
 
 function renderMedium(results, local, direct, directPing, mask, updated) {
   return {
     backgroundColor: C.bg,
-    padding: 9,
+    padding: 10,
     children: [
       row(
         [
           mediumLocalCard(local, direct, directPing, mask, updated),
-          column(results.map(route => mediumRouteCard(route, mask)), { flex: 2, gap: 6 }),
+          column(results.map(route => mediumRouteCard(route, mask)), { flex: 2, gap: 7 }),
         ],
         { flex: 1, gap: 7, alignItems: "center" },
       ),
@@ -756,21 +788,25 @@ function renderMedium(results, local, direct, directPing, mask, updated) {
   };
 }
 
-// 3. systemLarge: Edge Network dashboard.
-function dashboardHeader(local, updated) {
+// 3. systemLarge: Apple HIG 16pt safe-margin Edge dashboard.
+function dashboardHeader(local, updated, opts = {}) {
+  const iconSize = opts.iconSize || 14;
+  const titleSize = opts.titleSize || 15.5;
+  const badgeSize = opts.badgeSize || 10.5;
+  const timeSize = opts.timeSize || 11;
   const netLabel = local.sub && local.sub !== local.title ? `${local.title} · ${local.sub}` : local.title;
   return row(
     [
-      symbol("network", 12, C.ink),
-      text("代理状态", 13, C.ink, "semibold"),
+      symbol("network", iconSize, C.ink),
+      text("代理状态", titleSize, C.ink, "bold"),
       badge(netLabel, C.blue, C.blueBg, {
-        size: 8.5,
+        size: badgeSize,
         icon: local.symbol,
-        iconSize: 8.5,
-        padding: [2, 6, 2, 6],
+        iconSize: badgeSize,
+        padding: [2.5, 7, 2.5, 7],
       }),
       spacer(),
-      timeNode(updated, 9.5, C.muted),
+      timeNode(updated, timeSize, C.muted),
     ],
     { gap: 6 },
   );
@@ -785,40 +821,52 @@ function directStripLarge(local, direct, directPing, mask) {
     [
       row(
         [
-          text("直连", 9.5, C.muted, "medium"),
-          ccFlag ? text(ccFlag, 11, C.ink) : null,
-          mono(direct ? showIP(direct.ip, mask) : "异常", 11.5, direct ? C.ink : C.secondary, "semibold"),
-          text(where || "未知", 9.5, C.secondary),
+          text("直连", 10.5, C.muted, "medium"),
+          ccFlag ? text(ccFlag, 12, C.ink) : null,
+          mono(direct ? showIP(direct.ip, mask) : "异常", 13, direct ? C.ink : C.secondary, "bold"),
+          text(where || "未知", 10.5, C.secondary),
           spacer(),
-          badge(latency.label, latency.color, latency.bg, { size: 9, mono: true, padding: [1.5, 5.5, 1.5, 5.5] }),
+          badge(latency.label, latency.color, latency.bg, {
+            size: 10.5,
+            weight: "bold",
+            mono: true,
+            padding: [2, 6.5, 2, 6.5],
+          }),
         ],
         { gap: 5 },
       ),
       divider(),
       row(
         [
-          row([text("内网", 9, C.muted), mono(local.ip, 9, C.ink, "medium")], { gap: 4 }),
+          row([text("内网", 10.5, C.muted), mono(local.ip, 10.5, C.ink, "medium")], { gap: 4.5 }),
           spacer(),
           row(
             [
-              text("IPv6", 9, C.muted),
-              text(local.ipv6 ? "可用" : "无", 9, local.ipv6 ? C.green : C.muted, "medium"),
+              text("IPv6", 10.5, C.muted),
+              text(local.ipv6 ? "可用" : "无", 10.5, local.ipv6 ? C.green : C.muted, "semibold"),
             ],
-            { gap: 4 },
+            { gap: 4.5 },
           ),
           spacer(),
-          text(local.sub || local.title, 9, C.secondary),
+          text(local.sub || local.title, 10.5, C.secondary),
         ],
         { gap: 6 },
       ),
     ],
-    { padding: [8, 10, 8, 10], gap: 5 },
+    { borderRadius: 14, padding: [10, 12, 10, 12], gap: 6 },
   );
 }
 
 function largeRouteCard(route, mask) {
   if (!route.policy) {
-    return emptyRouteCard(route, { padding: [10, 11, 10, 11], titleSize: 12, codeSize: 11, hintSize: 9.5 });
+    return emptyRouteCard(route, {
+      borderRadius: 14,
+      padding: [10, 13, 10, 13],
+      titleSize: 13.5,
+      badgeSize: 10,
+      codeSize: 12,
+      hintSize: 10.5,
+    });
   }
   const status = routeStatus(route);
   const latency = latencyView(route.ping);
@@ -831,29 +879,40 @@ function largeRouteCard(route, mask) {
     [
       row(
         [
-          dot(6, status.color),
-          text(route.name, 12, C.ink, "semibold"),
-          badge(status.label, status.color, status.bg, { size: 8, padding: [1.5, 5, 1.5, 5] }),
-          kindBadge(exit?.kind, 8),
+          dot(6.5, status.color),
+          text(route.name, 13.5, C.ink, "bold"),
+          badge(status.label, status.color, status.bg, {
+            size: 10,
+            padding: [2, 6, 2, 6],
+            borderRadius: 5,
+          }),
+          kindBadge(exit?.kind, 10, { padding: [2, 6, 2, 6], borderRadius: 5 }),
           spacer(),
-          mono(latency.label, 11, latency.color, "semibold"),
+          mono(latency.label, 13, latency.color, "bold"),
         ],
-        { gap: 5 },
+        { gap: 5.5 },
       ),
       row(
         [
-          ccFlag ? text(ccFlag, 14, C.ink) : null,
-          mono(exit ? showIP(exit.ip, mask) : "异常", 15.5, exit ? C.ink : C.secondary, "semibold"),
+          ccFlag ? text(ccFlag, 15, C.ink) : null,
+          mono(exit ? showIP(exit.ip, mask) : "异常", 17, exit ? C.ink : C.secondary, "bold"),
           spacer(),
-          exit?.asn ? badge(exit.asn, C.secondary, C.surfaceAlt, { size: 8.5, mono: true, bordered: true }) : null,
+          exit?.asn
+            ? badge(exit.asn, C.secondary, C.surfaceAlt, {
+                size: 10,
+                mono: true,
+                padding: [2, 6, 2, 6],
+                bordered: true,
+              })
+            : null,
         ],
-        { gap: 5 },
+        { gap: 5.5 },
       ),
       row(
         [
-          text(where || "地区未知", 9.5, C.secondary),
+          text(where || "地区未知", 11, C.secondary),
           spacer(),
-          stats ? mono(stats.ratio, 9, stats.color, "medium") : null,
+          stats ? mono(stats.ratio, 11, stats.color, "semibold") : null,
         ],
         { gap: 6 },
       ),
@@ -861,19 +920,19 @@ function largeRouteCard(route, mask) {
       divider(),
       serviceMatrixRow(route, false),
     ],
-    { flex: 1, padding: [8, 11, 8, 11], gap: 3 },
+    { flex: 1, borderRadius: 14, padding: [10, 13, 10, 13], gap: 4 },
   );
 }
 
 function renderLarge(results, local, direct, directPing, mask, updated) {
   return {
     backgroundColor: C.bg,
-    padding: 11,
-    gap: 7,
+    padding: [16, 16, 14, 16],
+    gap: 9,
     children: [
       dashboardHeader(local, updated),
       directStripLarge(local, direct, directPing, mask),
-      column(results.map(route => largeRouteCard(route, mask)), { flex: 1, gap: 7 }),
+      column(results.map(route => largeRouteCard(route, mask)), { flex: 1, gap: 9 }),
     ],
   };
 }
@@ -890,56 +949,63 @@ function directStripExtraLarge(local, direct, directPing, mask) {
         [
           column(
             [
-              text("直连出口", 9, C.muted, "medium"),
+              text("直连出口", 10.5, C.muted, "medium"),
               row(
                 [
-                  ccFlag ? text(ccFlag, 13, C.ink) : null,
-                  mono(direct ? showIP(direct.ip, mask) : "异常", 13.5, direct ? C.ink : C.secondary, "semibold"),
+                  ccFlag ? text(ccFlag, 14, C.ink) : null,
+                  mono(direct ? showIP(direct.ip, mask) : "异常", 14.5, direct ? C.ink : C.secondary, "bold"),
                 ],
                 { gap: 5 },
               ),
-              text(where || "地区未知", 9.5, C.secondary),
+              text(where || "地区未知", 10.5, C.secondary),
             ],
-            { flex: 2, height: 44, gap: 2 },
+            { flex: 2, height: 50, gap: 2.5 },
           ),
-          vDivider(),
+          vDivider(42),
           column(
             [
-              text("直连延迟", 9, C.muted, "medium"),
-              mono(latency.label, 13.5, latency.color, "semibold"),
-              mono("DIRECT", 8.5, C.muted),
+              text("直连延迟", 10.5, C.muted, "medium"),
+              mono(latency.label, 14.5, latency.color, "bold"),
+              mono("DIRECT", 10.5, C.muted),
             ],
-            { flex: 1, height: 44, gap: 2 },
+            { flex: 1, height: 50, gap: 2.5 },
           ),
-          vDivider(),
+          vDivider(42),
           column(
             [
-              text("内网地址", 9, C.muted, "medium"),
-              mono(local.ip, 12.5, C.ink, "medium", { minScale: 0.65 }),
-              text(local.sub || local.title, 9.5, C.secondary),
+              text("内网地址", 10.5, C.muted, "medium"),
+              mono(local.ip, 13.5, C.ink, "semibold", { minScale: 0.65 }),
+              text(local.sub || local.title, 10.5, C.secondary),
             ],
-            { flex: 1, height: 44, gap: 2 },
+            { flex: 1, height: 50, gap: 2.5 },
           ),
-          vDivider(),
+          vDivider(42),
           column(
             [
-              text("IPv6", 9, C.muted, "medium"),
-              text(local.ipv6 ? "可用" : "无", 13, local.ipv6 ? C.green : C.muted, "semibold"),
-              text(local.title, 9.5, C.secondary),
+              text("IPv6", 10.5, C.muted, "medium"),
+              text(local.ipv6 ? "可用" : "无", 14, local.ipv6 ? C.green : C.muted, "bold"),
+              text(local.title, 10.5, C.secondary),
             ],
-            { flex: 1, height: 44, gap: 2 },
+            { flex: 1, height: 50, gap: 2.5 },
           ),
         ],
-        { height: 44, gap: 12, alignItems: "center" },
+        { height: 50, gap: 14, alignItems: "center" },
       ),
     ],
-    { padding: [10, 14, 10, 14] },
+    { borderRadius: 14, padding: [11, 16, 11, 16] },
   );
 }
 
 function extraLargeRouteCard(route, mask) {
   if (!route.policy) {
-    return emptyRouteCard(route, { padding: [12, 14, 12, 14], titleSize: 13, codeSize: 12, hintSize: 10 });
+    return emptyRouteCard(route, {
+      borderRadius: 14,
+      padding: [14, 16, 14, 16],
+      titleSize: 14,
+      badgeSize: 10.5,
+      codeSize: 13,
+      hintSize: 11,
+    });
   }
   const status = routeStatus(route);
   const latency = latencyView(route.ping);
@@ -952,39 +1018,51 @@ function extraLargeRouteCard(route, mask) {
     [
       row(
         [
-          dot(6, status.color),
-          text(route.name, 13.5, C.ink, "semibold"),
-          badge(status.label, status.color, status.bg, { size: 8.5, padding: [2, 6, 2, 6] }),
-          kindBadge(exit?.kind, 8.5),
+          dot(7, status.color),
+          text(route.name, 14, C.ink, "bold"),
+          badge(status.label, status.color, status.bg, { size: 10.5, padding: [2, 6.5, 2, 6.5] }),
+          kindBadge(exit?.kind, 10.5, { padding: [2, 6.5, 2, 6.5] }),
           spacer(),
-          mono(latency.label, 12.5, latency.color, "semibold"),
+          mono(latency.label, 14, latency.color, "bold"),
         ],
         { gap: 6 },
       ),
       row(
         [
-          ccFlag ? text(ccFlag, 16, C.ink) : null,
-          mono(exit ? showIP(exit.ip, mask) : "异常", 18, exit ? C.ink : C.secondary, "semibold"),
+          ccFlag ? text(ccFlag, 17, C.ink) : null,
+          mono(exit ? showIP(exit.ip, mask) : "异常", 19, exit ? C.ink : C.secondary, "bold"),
           spacer(),
-          exit?.asn ? badge(exit.asn, C.secondary, C.surfaceAlt, { size: 9, mono: true, bordered: true }) : null,
+          exit?.asn
+            ? badge(exit.asn, C.secondary, C.surfaceAlt, {
+                size: 10.5,
+                mono: true,
+                padding: [2, 6.5, 2, 6.5],
+                bordered: true,
+              })
+            : null,
         ],
         { gap: 6 },
       ),
       row(
         [
-          text(where || "地区未知", 10.5, C.secondary),
+          text(where || "地区未知", 11.5, C.secondary),
           spacer(),
-          exit?.cc ? mono(exit.cc.toUpperCase(), 9.5, C.muted, "medium") : null,
+          exit?.cc ? mono(exit.cc.toUpperCase(), 10.5, C.muted, "medium") : null,
         ],
         { gap: 6 },
       ),
       divider(),
       row(
         [
-          text("服务可达性", 9.5, C.muted, "medium"),
+          text("服务可达性", 11, C.muted, "medium"),
           spacer(),
           stats
-            ? badge(stats.ratio, stats.color, stats.bg, { size: 8.5, mono: true, padding: [1.5, 5.5, 1.5, 5.5] })
+            ? badge(stats.ratio, stats.color, stats.bg, {
+                size: 10.5,
+                weight: "bold",
+                mono: true,
+                padding: [2, 6.5, 2, 6.5],
+              })
             : null,
         ],
         { gap: 6 },
@@ -992,19 +1070,19 @@ function extraLargeRouteCard(route, mask) {
       serviceGridExtraLarge(route),
       spacer(),
     ],
-    { flex: 1, padding: [12, 14, 12, 14], gap: 7 },
+    { flex: 1, borderRadius: 14, padding: [14, 16, 14, 16], gap: 7 },
   );
 }
 
 function renderExtraLarge(results, local, direct, directPing, mask, updated) {
   return {
     backgroundColor: C.bg,
-    padding: 14,
-    gap: 10,
+    padding: [18, 18, 16, 18],
+    gap: 11,
     children: [
-      dashboardHeader(local, updated),
+      dashboardHeader(local, updated, { iconSize: 15, titleSize: 16, badgeSize: 11, timeSize: 11.5 }),
       directStripExtraLarge(local, direct, directPing, mask),
-      row(results.map(route => extraLargeRouteCard(route, mask)), { flex: 1, gap: 10, alignItems: "center" }),
+      row(results.map(route => extraLargeRouteCard(route, mask)), { flex: 1, gap: 11, alignItems: "center" }),
     ],
   };
 }
@@ -1014,10 +1092,10 @@ function accessoryRectRow(route) {
   if (!route.policy) {
     return row(
       [
-        dot(5.5, C.muted),
-        text(route.name, 11.5, C.ink, "medium"),
+        dot(6, C.muted),
+        text(route.name, 13, C.ink, "semibold"),
         spacer(),
-        text("未配置", 10.5, C.muted),
+        text("未配置", 11, C.muted),
       ],
       { gap: 5 },
     );
@@ -1028,13 +1106,13 @@ function accessoryRectRow(route) {
 
   return row(
     [
-      dot(5.5, status.color),
-      text(route.name, 11.5, C.ink, "semibold", { minScale: 0.7 }),
-      regionCode ? mono(regionCode, 9.5, C.secondary, "medium") : null,
+      dot(6, status.color),
+      text(route.name, 13, C.ink, "semibold", { minScale: 0.7 }),
+      regionCode ? mono(regionCode, 10.5, C.secondary, "medium") : null,
       spacer(),
-      mono(latency.shortLabel, 11, latency.color, "semibold"),
+      mono(latency.shortLabel, 12.5, latency.color, "bold"),
     ],
-    { gap: 4.5 },
+    { gap: 5 },
   );
 }
 
@@ -1043,7 +1121,7 @@ function renderAccessoryRectangular(results) {
     padding: [2, 2, 2, 2],
     children: [
       spacer(),
-      column([accessoryRectRow(results[0]), divider(), accessoryRectRow(results[1])], { gap: 5 }),
+      column([accessoryRectRow(results[0]), divider(), accessoryRectRow(results[1])], { gap: 6 }),
       spacer(),
     ],
   };
@@ -1057,7 +1135,7 @@ function renderAccessoryInline(results) {
     .map(route => `${route.name} ${route.policy ? latencyView(route.ping).shortLabel : "未配置"}`)
     .join(" · ");
   return {
-    children: [text(summary, 12, C.ink, "medium")],
+    children: [text(summary, 13, C.ink, "medium")],
   };
 }
 
@@ -1068,18 +1146,18 @@ function renderAccessoryCircular(results) {
   const bestMs = reachable.length ? Math.min(...reachable.map(r => r.ping.ms)) : null;
 
   let tone = C.muted;
-  let primary = text("未配置", 10, C.muted, "medium");
+  let primary = text("未配置", 11, C.muted, "medium");
   if (configured.length) {
     if (bestMs !== null) {
       tone = bestMs < 250 ? C.green : bestMs < 600 ? C.amber : C.red;
-      primary = mono(`${bestMs}ms`, 12, tone, "semibold", { minScale: 0.65 });
+      primary = mono(`${bestMs}ms`, 13.5, tone, "bold", { minScale: 0.65 });
     } else {
       tone = C.red;
-      primary = text("超时", 11, C.red, "semibold");
+      primary = text("超时", 12, C.red, "semibold");
     }
   }
   const secondary = configured.length
-    ? mono(`${reachable.length}/${configured.length}`, 9, reachable.length === configured.length ? C.secondary : C.amber, "medium")
+    ? mono(`${reachable.length}/${configured.length}`, 10, reachable.length === configured.length ? C.secondary : C.amber, "medium")
     : null;
 
   return {
@@ -1087,7 +1165,7 @@ function renderAccessoryCircular(results) {
       spacer(),
       row([
         spacer(),
-        column([symbol("network", 14, tone), primary, secondary], { alignItems: "center", gap: 2 }),
+        column([symbol("network", 15, tone), primary, secondary], { alignItems: "center", gap: 2 }),
         spacer(),
       ]),
       spacer(),

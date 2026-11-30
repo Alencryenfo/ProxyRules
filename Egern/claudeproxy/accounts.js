@@ -110,13 +110,13 @@ function formatClock(date) {
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
-const timeDate = (date, size = 8.5, color = C.muted) =>
+const timeDate = (date, size = 10, color = C.muted) =>
   mono(formatClock(date), size, color, "regular");
 
-const pill = (label, color, bg, { size = 8.5, weight = "semibold", isMono = false, padding = [2, 6, 2, 6], borderRadius = 99, dotColor = null, borderColor = null } = {}) =>
+const pill = (label, color, bg, { size = 10.5, weight = "semibold", isMono = false, padding = [2, 7, 2, 7], borderRadius = 99, dotColor = null, borderColor = null } = {}) =>
   row(
     [
-      dotColor ? dot(dotColor, 5) : null,
+      dotColor ? dot(dotColor, 6) : null,
       isMono ? mono(label, size, color, weight) : text(label, size, color, weight),
     ],
     {
@@ -130,12 +130,23 @@ const pill = (label, color, bg, { size = 8.5, weight = "semibold", isMono = fals
 
 const platformBadge = (platformKey, compact = false) => {
   const p = PLATFORMS[platformKey] || PLATFORMS.other;
+  if (compact) {
+    return row(
+      [spacer(), mono(p.short, 9.5, p.color, "bold", { minScale: 0.9 }), spacer()],
+      {
+        width: 17,
+        height: 15,
+        backgroundColor: p.bg,
+        borderRadius: 4,
+      }
+    );
+  }
   return row(
-    [mono(compact ? p.short : p.badge, compact ? 8 : 7.5, p.color, "bold")],
+    [mono(p.badge, 9.5, p.color, "bold")],
     {
-      padding: compact ? [1, 4, 1, 4] : [2, 5, 2, 5],
+      padding: [2, 5, 2, 5],
       backgroundColor: p.bg,
-      borderRadius: compact ? 3 : 4,
+      borderRadius: 5,
     }
   );
 };
@@ -145,7 +156,7 @@ const surfaceCard = (children, props = {}) =>
     backgroundColor: C.surface,
     borderWidth: 1,
     borderColor: C.border,
-    borderRadius: 10,
+    borderRadius: 14,
     ...props,
   });
 
@@ -581,8 +592,8 @@ function renderErrorWidget(family, title, err, host, updated, makeWidget) {
           spacer(),
           column(
             [
-              symbol(err.icon, 16, err.tone),
-              text(err.title, 9.5, C.secondary, "semibold", { minScale: 0.55 }),
+              symbol(err.icon, 17, err.tone),
+              text(err.title, 10, C.secondary, "semibold", { minScale: 0.55 }),
             ],
             { alignItems: "center", gap: 3 }
           ),
@@ -600,9 +611,9 @@ function renderErrorWidget(family, title, err, host, updated, makeWidget) {
         spacer(),
         column(
           [
-            row([symbol(err.icon, 10, err.tone), text(title, 10.5, C.ink, "semibold"), spacer()], { gap: 4 }),
-            text(err.title, 11, err.tone, "bold"),
-            text(err.message, 9, C.secondary, "regular", { maxLines: 2, minScale: 0.7 }),
+            row([symbol(err.icon, 11, err.tone), text(title, 11, C.ink, "semibold"), spacer()], { gap: 4 }),
+            text(err.title, 12, err.tone, "bold"),
+            text(err.message, 10, C.secondary, "regular", { maxLines: 2, minScale: 0.7 }),
           ],
           { gap: 2 }
         ),
@@ -613,15 +624,24 @@ function renderErrorWidget(family, title, err, host, updated, makeWidget) {
   }
 
   const isSmall = family === "systemSmall";
-  const isLarge = family === "systemLarge" || family === "systemExtraLarge";
-  const pad = isSmall ? 10 : isLarge ? 14 : 12;
+  const isMedium = family === "systemMedium";
+  const isExtraLarge = family === "systemExtraLarge";
+  const isLarge = family === "systemLarge";
+  const pad = isSmall
+    ? 15
+    : isMedium
+      ? [14, 15, 11, 15]
+      : isExtraLarge
+        ? [18, 18, 16, 18]
+        : [16, 16, 14, 16];
+  const showFooter = isLarge || isExtraLarge;
 
   const iconBadge = row(
-    [spacer(), symbol(err.icon, isSmall ? 14 : 16, err.tone), spacer()],
+    [spacer(), symbol(err.icon, isSmall ? 15 : 17, err.tone), spacer()],
     {
-      width: isSmall ? 28 : 32,
-      height: isSmall ? 28 : 32,
-      borderRadius: isSmall ? 8 : 9,
+      width: isSmall ? 30 : 34,
+      height: isSmall ? 30 : 34,
+      borderRadius: isSmall ? 9 : 10,
       backgroundColor: err.bg,
       borderWidth: 1,
       borderColor: C.borderSoft,
@@ -636,8 +656,8 @@ function renderErrorWidget(family, title, err, host, updated, makeWidget) {
         column(
           [
             iconBadge,
-            text(err.title, isSmall ? 13 : 14, C.ink, "semibold"),
-            text(err.message, isSmall ? 9.5 : 10.5, C.secondary, "regular", {
+            text(err.title, isSmall ? 13 : 14.5, C.ink, "semibold"),
+            text(err.message, isSmall ? 10.5 : 11, C.secondary, "regular", {
               maxLines: 2,
               minScale: 0.75,
             }),
@@ -648,31 +668,39 @@ function renderErrorWidget(family, title, err, host, updated, makeWidget) {
       ]),
       spacer(),
     ],
-    { flex: 1, padding: isSmall ? [8, 8, 8, 8] : [12, 14, 12, 14] }
+    {
+      flex: 1,
+      borderRadius: showFooter ? 14 : "auto",
+      padding: isSmall ? [10, 10, 10, 10] : [12, 14, 12, 14],
+    }
   );
 
   const header = row(
     [
-      text(title, isSmall ? 11.5 : 12.5, C.ink, "bold"),
+      text(title, isExtraLarge ? 17 : isLarge ? 16 : 14, C.ink, "bold"),
       spacer(),
-      pill(err.title, err.tone, err.bg, { size: 8.5, dotColor: err.tone }),
+      pill(err.title, err.tone, err.bg, {
+        size: isSmall ? 10.5 : 11,
+        dotColor: err.tone,
+        padding: [2, 7, 2, 7],
+      }),
     ],
     { gap: 6 }
   );
 
   const footer = row(
     [
-      host ? mono(host, 8.5, C.muted) : text("ClaudeProxy", 8.5, C.muted),
+      host ? mono(host, 10, C.muted) : text("ClaudeProxy", 10, C.muted),
       spacer(),
-      timeDate(updated, 8.5, C.muted),
+      timeDate(updated, 10, C.muted),
     ],
     { gap: 6 }
   );
 
-  return makeWidget([header, emptyCard, isSmall ? null : footer].filter(Boolean), {
+  return makeWidget([header, emptyCard, showFooter ? footer : null].filter(Boolean), {
     backgroundColor: C.bg,
     padding: pad,
-    gap: isSmall ? 6 : 8,
+    gap: isSmall ? 6 : isExtraLarge ? 10 : 8,
   });
 }
 
@@ -680,99 +708,74 @@ function renderErrorWidget(family, title, err, host, updated, makeWidget) {
 // Home Screen Views: systemSmall, systemMedium, systemLarge, systemExtraLarge
 // ---------------------------------------------------------------------------
 
-function smallMiniMeter(label, pct, status) {
-  return row(
-    [
-      mono(label, 7.5, C.muted, "medium"),
-      stack("row", [progressBar(pct, barColor(pct, status), 3)], { flex: 1, height: 3 }),
-      mono(formatPct(pct, true), 7.5, valueColor(pct, status), "semibold"),
-    ],
-    { flex: 1, height: 11, gap: 3 }
-  );
-}
-
 function smallAccountRow(acc) {
   const st = statusMeta(acc);
   const rightNode =
     acc.status === "cooling"
-      ? text("冷却", 8, C.amber, "semibold")
+      ? text("冷却", 11, C.amber, "semibold")
       : acc.status === "disabled"
-        ? text("停用", 8, C.muted, "medium")
-        : mono(formatPct(acc.peak, true), 8.5, valueColor(acc.peak, acc.status, true), "semibold");
+        ? text("停用", 11, C.muted, "medium")
+        : mono(formatPct(acc.peak, true), 12, valueColor(acc.peak, acc.status, true), "bold");
 
-  return surfaceCard(
+  return column(
     [
       row(
         [
-          dot(st.dot, 5),
+          dot(st.dot, 6),
           platformBadge(acc.platform, true),
-          text(acc.name, 9.5, C.ink, "medium", { minScale: 0.6 }),
+          text(acc.name, 12, C.ink, "semibold", { minScale: 0.65 }),
           spacer(),
           rightNode,
         ],
         { gap: 4 }
       ),
-      row(
-        [
-          smallMiniMeter("5h", acc.fiveHour, acc.status),
-          smallMiniMeter("7d", acc.sevenDay, acc.status),
-        ],
-        { height: 11, gap: 6 }
-      ),
+      progressBar(acc.peak, barColor(acc.peak, acc.status), 4.5),
     ],
-    {
-      padding: [3, 6, 3, 6],
-      borderRadius: 8,
-      gap: 2,
-    }
+    { gap: 4 }
   );
 }
 
-function renderSmall(title, accounts, stats, updated, makeWidget) {
+function renderSmall(title, accounts, stats, _updated, makeWidget) {
   const tone = overallTone(stats);
   const visible = accounts.slice(0, 3);
   const overflow = accounts.length - visible.length;
 
   const header = row(
     [
-      text(title, 11.5, C.ink, "bold"),
+      text(title, 14, C.ink, "bold"),
       spacer(),
       pill(`${stats.available}/${stats.total}`, tone.color, tone.bg, {
-        size: 8.5,
+        size: 11,
+        weight: "bold",
         isMono: true,
-        padding: [2, 6, 2, 6],
+        padding: [2, 7, 2, 7],
       }),
     ],
     { gap: 4 }
   );
 
-  const footerLeft =
-    overflow > 0
-      ? mono(`+${overflow} 更多`, 8, C.muted, "medium")
-      : mono(platformSummaryText(stats, true), 8, C.muted, "regular");
+  const rowsWithDividers = [];
+  visible.forEach((acc, i) => {
+    if (i > 0) rowsWithDividers.push(divider(C.borderSoft));
+    rowsWithDividers.push(smallAccountRow(acc));
+  });
 
-  const footer = row(
-    [
-      footerLeft,
-      spacer(),
-      timeDate(updated, 8, C.muted),
-    ],
-    { gap: 4 }
-  );
+  const children = [
+    header,
+    column(rowsWithDividers, { flex: 1, gap: overflow > 0 ? 5 : 6 }),
+  ];
 
-  return makeWidget(
-    [
-      header,
-      column(visible.map(smallAccountRow), { gap: 3 }),
-      spacer(),
-      footer,
-    ],
-    {
-      backgroundColor: C.bg,
-      padding: [9, 9, 8, 9],
-      gap: 4,
-    }
-  );
+  if (overflow > 0) {
+    children.push(
+      row([spacer(), mono(`+${overflow} 更多`, 10, C.muted, "medium"), spacer()])
+    );
+  }
+
+  return makeWidget(children, {
+    backgroundColor: C.bg,
+    padding: 15,
+    gap: 6,
+  });
 }
 
 function mediumVerticalCard(acc) {
@@ -782,66 +785,74 @@ function mediumVerticalCard(acc) {
       [
         row(
           [
-            mono(label, 8.5, C.secondary, "medium"),
+            mono(label, 10, C.secondary, "medium"),
             spacer(),
-            mono(formatPct(pct), 9.5, valueColor(pct, acc.status), "semibold"),
+            mono(formatPct(pct), 11.5, valueColor(pct, acc.status), "bold"),
           ],
           { gap: 4 }
         ),
-        progressBar(pct, barColor(pct, acc.status), 4),
+        progressBar(pct, barColor(pct, acc.status), 4.5),
       ],
-      { gap: 3 }
+      { gap: 2 }
     );
 
-  return surfaceCard(
+  const topSection = column(
     [
-      row([platformBadge(acc.platform, false), spacer(), dot(st.dot, 6)], { gap: 4 }),
+      row([platformBadge(acc.platform, false), spacer(), dot(st.dot, 7)], { gap: 4 }),
       column(
         [
-          text(acc.name, 10.5, C.ink, "semibold", { minScale: 0.65 }),
+          text(acc.name, 12, C.ink, "semibold", { minScale: 0.65 }),
           acc.status === "cooling"
-            ? mono(st.label, 8.5, st.color, "semibold", { minScale: 0.7 })
-            : text(st.label, 8.5, st.color, "medium"),
+            ? mono(st.label, 10.5, st.color, "semibold", { minScale: 0.7 })
+            : text(st.label, 10.5, st.color, "medium"),
         ],
         { gap: 1 }
       ),
-      spacer(),
+    ],
+    { gap: 3 }
+  );
+
+  const bottomSection = column(
+    [
       divider(C.borderSoft),
       quotaRow("5h", acc.fiveHour),
       quotaRow("7d", acc.sevenDay),
     ],
-    {
-      flex: 1,
-      padding: [7, 8, 7, 8],
-      gap: 4,
-    }
+    { gap: 3 }
   );
+
+  return surfaceCard([topSection, spacer(), bottomSection], {
+    flex: 1,
+    borderRadius: "auto",
+    padding: [9, 10, 9, 10],
+    gap: 2,
+  });
 }
 
 function mediumTelemetryRow(acc) {
   const st = statusMeta(acc);
   const statusChip =
     acc.status === "cooling"
-      ? mono(acc.cooldown && !acc.cooldown.expired ? acc.cooldown.activeText : "冷却", 8, C.amber, "semibold")
+      ? mono(acc.cooldown && !acc.cooldown.expired ? acc.cooldown.activeText : "冷却", 10, C.amber, "semibold")
       : acc.status === "disabled"
-        ? text("停用", 8, C.muted, "medium")
+        ? text("停用", 10, C.muted, "medium")
         : null;
 
   const meter = (label, pct) =>
     row(
       [
-        mono(label, 8, C.muted, "medium"),
-        stack("row", [progressBar(pct, barColor(pct, acc.status), 4)], { flex: 1, height: 4 }),
-        row([spacer(), mono(formatPct(pct, true), 8.5, valueColor(pct, acc.status), "semibold")], { width: 26 }),
+        mono(label, 10, C.muted, "medium"),
+        stack("row", [progressBar(pct, barColor(pct, acc.status), 4.5)], { flex: 1, height: 4.5 }),
+        row([spacer(), mono(formatPct(pct, true), 10, valueColor(pct, acc.status), "semibold")], { width: 31 }),
       ],
-      { width: 74, height: 14, gap: 3 }
+      { width: 84, height: 16, gap: 3 }
     );
 
   return row(
     [
-      dot(st.dot, 5),
+      dot(st.dot, 6),
       platformBadge(acc.platform, true),
-      text(acc.name, 9.5, C.ink, "medium", { minScale: 0.65 }),
+      text(acc.name, 11, C.ink, "semibold", { minScale: 0.65 }),
       spacer(),
       statusChip,
       meter("5h", acc.fiveHour),
@@ -851,34 +862,39 @@ function mediumTelemetryRow(acc) {
   );
 }
 
-function renderMedium(title, accounts, stats, updated, makeWidget) {
+function renderMedium(title, accounts, stats, _updated, makeWidget) {
   const tone = overallTone(stats);
+  const visible = accounts.length <= 3 ? accounts : accounts.slice(0, 4);
+  const overflow = accounts.length - visible.length;
+  const baseSummary = platformSummaryText(stats, false);
+  const summaryText = overflow > 0
+    ? (baseSummary ? `${baseSummary} · +${overflow}` : `+${overflow} 更多`)
+    : baseSummary;
+
   const header = row(
     [
-      text(title, 12, C.ink, "bold"),
-      text(platformSummaryText(stats, false), 9, C.secondary, "medium", { minScale: 0.7 }),
+      text(title, 14, C.ink, "bold"),
+      summaryText ? text(summaryText, 11, C.secondary, "medium", { minScale: 0.7 }) : null,
       spacer(),
       pill(`${stats.available}/${stats.total} 可用`, tone.color, tone.bg, {
-        size: 8.5,
+        size: 10.5,
+        weight: "bold",
         isMono: true,
-        padding: [2, 6, 2, 6],
+        padding: [2, 8, 2, 8],
       }),
-      timeDate(updated, 8.5, C.muted),
     ],
     { gap: 6 }
   );
 
   if (accounts.length <= 3) {
-    const grid = row(accounts.map(mediumVerticalCard), { flex: 1, gap: 7 });
+    const grid = row(accounts.map(mediumVerticalCard), { flex: 1, gap: 8 });
     return makeWidget([header, grid], {
       backgroundColor: C.bg,
-      padding: [10, 12, 10, 12],
-      gap: 6,
+      padding: [14, 15, 11, 15],
+      gap: 8,
     });
   }
 
-  const visible = accounts.slice(0, 4);
-  const overflow = accounts.length - visible.length;
   const rowsWithDividers = [];
   visible.forEach((acc, i) => {
     if (i > 0) rowsWithDividers.push(divider(C.borderSoft));
@@ -887,78 +903,84 @@ function renderMedium(title, accounts, stats, updated, makeWidget) {
 
   const listCard = surfaceCard(rowsWithDividers, {
     flex: 1,
-    padding: [6, 9, 6, 9],
-    gap: overflow > 0 ? 4 : 5,
+    borderRadius: "auto",
+    padding: [8, 11, 8, 11],
+    gap: 5,
   });
 
-  const children = [header, listCard];
-  if (overflow > 0) {
-    children.push(
-      row([spacer(), mono(`+${overflow} 更多`, 8, C.muted, "medium")], { gap: 4 })
-    );
-  }
-
-  return makeWidget(children, {
+  return makeWidget([header, listCard], {
     backgroundColor: C.bg,
-    padding: [9, 12, 8, 12],
-    gap: 5,
+    padding: [14, 15, 11, 15],
+    gap: 8,
   });
 }
 
-function kpiCard(label, value, sub, { valueColor: valColor = C.ink, accentDot = null, isMonoVal = true } = {}) {
+function kpiCard(
+  label,
+  value,
+  sub,
+  { valueColor: valColor = C.ink, accentDot = null, isMonoVal = true, height = 60, padding = [7, 9, 7, 9], valueSize = 14 } = {}
+) {
   return surfaceCard(
     [
       row(
         [
-          accentDot ? dot(accentDot, 5) : null,
-          text(label, 8.5, C.secondary, "medium"),
+          accentDot ? dot(accentDot, 6) : null,
+          text(label, 10.5, C.secondary, "medium"),
           spacer(),
         ],
         { gap: 4 }
       ),
       isMonoVal
-        ? mono(value, 11.5, valColor, "bold", { minScale: 0.65 })
-        : text(value, 11.5, valColor, "bold", { minScale: 0.65 }),
-      mono(sub, 7.5, C.muted, "regular", { minScale: 0.7 }),
+        ? mono(value, valueSize, valColor, "bold", { minScale: 0.65 })
+        : text(value, valueSize, valColor, "bold", { minScale: 0.65 }),
+      mono(sub, 10, C.muted, "regular", { minScale: 0.7 }),
     ],
     {
       flex: 1,
-      height: 54,
-      padding: [7, 8, 7, 8],
+      height,
+      borderRadius: 12,
+      padding,
       gap: 2,
     }
   );
 }
 
-function platformBestKpi(stats, platformKey) {
+function platformBestKpi(stats, platformKey, cardOpts) {
   const p = PLATFORMS[platformKey] || PLATFORMS.other;
   const g = stats.byPlatform[platformKey];
   const label = `${p.label} 最优`;
   if (!g || g.total === 0) {
-    return kpiCard(label, "无账号", "0/0", { valueColor: C.muted, accentDot: p.color, isMonoVal: false });
+    return kpiCard(label, "无账号", "0/0", { ...cardOpts, valueColor: C.muted, accentDot: p.color, isMonoVal: false });
   }
   if (!g.best) {
-    return kpiCard(label, "无可用", `0/${g.total} 可用`, { valueColor: C.amber, accentDot: p.color, isMonoVal: false });
+    return kpiCard(label, "无可用", `0/${g.total} 可用`, { ...cardOpts, valueColor: C.amber, accentDot: p.color, isMonoVal: false });
   }
   const val = `${formatPct(g.best.fiveHour)} / ${formatPct(g.best.sevenDay)}`;
   return kpiCard(label, val, `5h / 7d · ${g.available}/${g.total}`, {
+    ...cardOpts,
     valueColor: valueColor(g.best.peak, g.best.status),
     accentDot: p.color,
     isMonoVal: true,
   });
 }
 
-function buildKpiStrip(stats, includePoolCard = false) {
+function buildKpiStrip(
+  stats,
+  { includePoolCard = false, height = 60, gap = 7, padding = [7, 9, 7, 9], valueSize = 14 } = {}
+) {
   const tone = overallTone(stats);
+  const cardOpts = { height, padding, valueSize };
   const availCard = kpiCard("可用账号", `${stats.available} / ${stats.total}`, platformSummaryText(stats, true) || "—", {
+    ...cardOpts,
     valueColor: tone.color,
     accentDot: tone.color,
     isMonoVal: true,
   });
 
-  const claudeCard = platformBestKpi(stats, "claude");
+  const claudeCard = platformBestKpi(stats, "claude", cardOpts);
   const thirdKey = stats.byPlatform.gemini.total === 0 && stats.byPlatform.other.total > 0 ? "other" : "gemini";
-  const thirdCard = platformBestKpi(stats, thirdKey);
+  const thirdCard = platformBestKpi(stats, thirdKey, cardOpts);
 
   const cards = [availCard, claudeCard, thirdCard];
 
@@ -970,6 +992,7 @@ function buildKpiStrip(stats, includePoolCard = false) {
     const issueColor = stats.cooling > 0 ? C.amber : stats.disabled > 0 ? C.secondary : C.green;
     cards.push(
       kpiCard("池状态", issueLabel, `总计 ${stats.total} 账号`, {
+        ...cardOpts,
         valueColor: issueColor,
         accentDot: issueColor,
         isMonoVal: false,
@@ -977,40 +1000,40 @@ function buildKpiStrip(stats, includePoolCard = false) {
     );
   }
 
-  return row(cards, { height: 54, gap: 6 });
+  return row(cards, { height, gap });
 }
 
 function detailedMetricBlock(label, pct, resetObj, status, dense = false) {
   const resetText = resetObj ? resetObj.text : "—";
   const resetColor = resetObj && resetObj.expired ? C.muted : C.secondary;
-  const blockH = dense ? 22 : 25;
+  const blockH = dense ? 25 : 29;
   return column(
     [
       row(
         [
-          mono(label, dense ? 8.5 : 9, C.secondary, "semibold"),
-          mono(formatPct(pct), dense ? 10.5 : 12, valueColor(pct, status), "bold"),
+          mono(label, 10.5, C.secondary, "semibold"),
+          mono(formatPct(pct), dense ? 12 : 13.5, valueColor(pct, status), "bold"),
           spacer(),
-          mono(resetText, dense ? 8 : 8.5, resetColor, "regular"),
+          mono(resetText, 10, resetColor, "regular"),
         ],
         { gap: 4 }
       ),
-      progressBar(pct, barColor(pct, status), dense ? 4 : 5),
+      progressBar(pct, barColor(pct, status), 5),
     ],
-    { flex: 1, height: blockH, gap: dense ? 2 : 3 }
+    { flex: 1, height: blockH, gap: dense ? 3 : 4 }
   );
 }
 
-function fableMetricRow(acc, dense = false) {
+function fableMetricRow(acc) {
   const resetText = acc.fableReset ? acc.fableReset.text : "—";
   return row(
     [
-      mono("Fable", dense ? 8 : 8.5, C.secondary, "semibold"),
-      mono(formatPct(acc.fable), dense ? 9.5 : 10.5, valueColor(acc.fable, acc.status), "bold"),
-      stack("row", [progressBar(acc.fable, barColor(acc.fable, acc.status), dense ? 4 : 5)], { flex: 1, height: dense ? 4 : 5 }),
-      mono(resetText, dense ? 8 : 8.5, C.muted, "regular"),
+      mono("Fable", 10, C.secondary, "semibold"),
+      mono(formatPct(acc.fable), 10, valueColor(acc.fable, acc.status), "bold"),
+      stack("row", [progressBar(acc.fable, barColor(acc.fable, acc.status), 4.5)], { flex: 1, height: 4.5 }),
+      mono(resetText, 10, C.muted, "regular"),
     ],
-    { height: dense ? 14 : 16, gap: 5 }
+    { height: 17, gap: 5 }
   );
 }
 
@@ -1019,16 +1042,16 @@ function detailedAccountCard(acc, { dense = false, showSample = true, cardFlex =
   const topRow = row(
     [
       platformBadge(acc.platform, false),
-      text(acc.name, dense ? 10 : 11, C.ink, "semibold", { minScale: 0.65 }),
+      text(acc.name, dense ? 11.5 : 13, C.ink, "semibold", { minScale: 0.65 }),
       spacer(),
       pill(st.label, st.color, st.bg, {
-        size: dense ? 8 : 8.5,
+        size: 10.5,
         isMono: acc.status === "cooling",
         dotColor: st.dot,
-        padding: dense ? [1, 5, 1, 5] : [2, 6, 2, 6],
+        padding: dense ? [1.5, 6, 1.5, 6] : [2, 7, 2, 7],
       }),
     ],
-    { gap: 5 }
+    { gap: 6 }
   );
 
   const metricsRow = row(
@@ -1036,19 +1059,19 @@ function detailedAccountCard(acc, { dense = false, showSample = true, cardFlex =
       detailedMetricBlock("5h", acc.fiveHour, acc.fiveHourReset, acc.status, dense),
       detailedMetricBlock("7d", acc.sevenDay, acc.sevenDayReset, acc.status, dense),
     ],
-    { height: dense ? 22 : 25, gap: 10 }
+    { height: dense ? 25 : 29, gap: 12 }
   );
 
   const children = [topRow, metricsRow];
   if (acc.hasFable) {
-    children.push(fableMetricRow(acc, dense));
+    children.push(fableMetricRow(acc));
   }
-  if (showSample && acc.sampleMeta) {
-    if (cardFlex) children.push(spacer());
+  if (showSample && acc.sampleMeta && !(dense && acc.hasFable)) {
+    if (cardFlex && !dense) children.push(spacer());
     children.push(
       row(
         [
-          mono(acc.sampleMeta, dense ? 7.5 : 8, C.muted, "regular"),
+          mono(acc.sampleMeta, 10, C.muted, "regular"),
           spacer(),
         ],
         { gap: 4 }
@@ -1058,59 +1081,68 @@ function detailedAccountCard(acc, { dense = false, showSample = true, cardFlex =
 
   return surfaceCard(children, {
     ...(cardFlex ? { flex: 1 } : {}),
-    padding: dense ? [5, 9, 5, 9] : [6, 10, 6, 10],
-    gap: dense ? 3 : 4,
+    borderRadius: 14,
+    padding: dense ? [6, 10, 6, 10] : [8, 12, 8, 12],
+    gap: dense ? 4 : 5,
   });
 }
 
 function renderLarge(title, scope, host, accounts, stats, updated, makeWidget) {
   const tone = overallTone(stats);
-  const visible = accounts.slice(0, 5);
+  const visible = accounts.slice(0, 4);
   const overflow = accounts.length - visible.length;
-  const dense = visible.length >= 4;
-  const showSample = visible.length <= 4;
+  const hasAnySample = visible.some(a => Boolean(a.sampleMeta));
+  const hasAnyFable = visible.some(a => a.hasFable);
+  const dense = visible.length >= 4 || (visible.length === 3 && (hasAnySample || hasAnyFable));
+  const showSample = visible.length <= 3;
 
   const header = row(
     [
-      text(title, 13, C.ink, "bold"),
+      text(title, 16, C.ink, "bold"),
       pill(scope.toUpperCase(), C.secondary, C.surfaceAlt, {
-        size: 8,
+        size: 10,
         isMono: true,
-        padding: [2, 5, 2, 5],
-        borderRadius: 4,
+        padding: [2, 6, 2, 6],
+        borderRadius: 5,
         borderColor: C.border,
       }),
       spacer(),
       pill(`${stats.available}/${stats.total} 可用`, tone.color, tone.bg, {
-        size: 9,
+        size: 11,
+        weight: "bold",
         isMono: true,
         dotColor: tone.color,
-        padding: [2, 7, 2, 7],
+        padding: [2, 8, 2, 8],
       }),
     ],
     { gap: 6 }
   );
 
-  const kpiStrip = buildKpiStrip(stats, false);
+  const kpiStrip = buildKpiStrip(stats, {
+    includePoolCard: false,
+    height: 60,
+    gap: 7,
+    padding: [7, 9, 7, 9],
+    valueSize: 14,
+  });
   const accountList = column(
     visible.map(acc => detailedAccountCard(acc, { dense, showSample, cardFlex: visible.length <= 3 })),
-    { flex: 1, gap: dense ? 5 : 7 }
+    { flex: 1, gap: visible.length >= 4 ? 5 : dense ? 6 : 8 }
   );
 
   const footer = row(
     [
-      mono(overflow > 0 ? `${host} · +${overflow} 更多` : host, 8.5, C.muted, "regular"),
+      mono(overflow > 0 ? `${host} · +${overflow} 更多` : host, 10, C.muted, "regular"),
       spacer(),
-      text("更新", 8.5, C.muted, "regular"),
-      timeDate(updated, 8.5, C.muted),
+      timeDate(updated, 10, C.muted),
     ],
-    { gap: 4 }
+    { gap: 6 }
   );
 
   return makeWidget([header, kpiStrip, accountList, footer], {
     backgroundColor: C.bg,
-    padding: [11, 12, 10, 12],
-    gap: dense ? 6 : 8,
+    padding: [16, 16, 14, 16],
+    gap: visible.length >= 4 ? 6 : 8,
   });
 }
 
@@ -1119,54 +1151,62 @@ function renderExtraLarge(title, scope, host, accounts, stats, updated, makeWidg
   const visible = accounts.slice(0, 6);
   const overflow = accounts.length - visible.length;
   const dense = visible.length > 4;
+  const showSample = visible.length <= 4;
+  const summary = platformSummaryText(stats, false);
 
   const header = row(
     [
-      text(title, 14, C.ink, "bold"),
+      text(title, 17, C.ink, "bold"),
       pill(scope.toUpperCase(), C.secondary, C.surfaceAlt, {
-        size: 8.5,
+        size: 10,
         isMono: true,
         padding: [2, 6, 2, 6],
-        borderRadius: 4,
+        borderRadius: 5,
         borderColor: C.border,
       }),
-      text(platformSummaryText(stats, false), 9.5, C.secondary, "medium"),
+      summary ? text(summary, 11, C.secondary, "medium") : null,
       spacer(),
       pill(`${stats.available}/${stats.total} 可用`, tone.color, tone.bg, {
-        size: 9.5,
+        size: 11,
+        weight: "bold",
         isMono: true,
         dotColor: tone.color,
-        padding: [2, 8, 2, 8],
+        padding: [3, 9, 3, 9],
       }),
     ],
-    { gap: 7 }
+    { gap: 8 }
   );
 
-  const kpiStrip = buildKpiStrip(stats, true);
+  const kpiStrip = buildKpiStrip(stats, {
+    includePoolCard: true,
+    height: 62,
+    gap: 8,
+    padding: [8, 10, 8, 10],
+    valueSize: 14.5,
+  });
 
   const gridRows = [];
   for (let i = 0; i < visible.length; i += 2) {
-    const leftCard = detailedAccountCard(visible[i], { dense, showSample: true, cardFlex: true });
+    const leftCard = detailedAccountCard(visible[i], { dense, showSample, cardFlex: true });
     const rightCard = visible[i + 1]
-      ? detailedAccountCard(visible[i + 1], { dense, showSample: true, cardFlex: true })
+      ? detailedAccountCard(visible[i + 1], { dense, showSample, cardFlex: true })
       : column([spacer()], { flex: 1 });
     gridRows.push(row([leftCard, rightCard], { flex: 1, gap: 8, alignItems: "center" }));
   }
 
   const footer = row(
     [
-      mono(overflow > 0 ? `${host} · +${overflow} 更多` : host, 8.5, C.muted, "regular"),
+      mono(overflow > 0 ? `${host} · +${overflow} 更多` : host, 10, C.muted, "regular"),
       spacer(),
-      text("更新", 8.5, C.muted, "regular"),
-      timeDate(updated, 8.5, C.muted),
+      timeDate(updated, 10, C.muted),
     ],
-    { gap: 4 }
+    { gap: 6 }
   );
 
   return makeWidget([header, kpiStrip, column(gridRows, { flex: 1, gap: dense ? 6 : 8 }), footer], {
     backgroundColor: C.bg,
-    padding: [13, 15, 11, 15],
-    gap: 8,
+    padding: [18, 18, 16, 18],
+    gap: 10,
   });
 }
 
@@ -1188,11 +1228,11 @@ function renderAccessoryRectangular(accounts, makeWidget) {
 
     return row(
       [
-        symbol(st.symbol, 7, st.dot),
-        mono(p.short, 9, p.color, "bold"),
-        text(acc.name, 9.5, C.ink, "medium", { minScale: 0.6 }),
+        symbol(st.symbol, 9, st.dot),
+        mono(p.short, 10, p.color, "bold"),
+        text(acc.name, 10.5, C.ink, "medium", { minScale: 0.6 }),
         spacer(),
-        mono(rightText, 9, acc.status === "cooling" ? C.amber : C.ink, "semibold"),
+        mono(rightText, 10, acc.status === "cooling" ? C.amber : C.ink, "semibold"),
       ],
       { gap: 4 }
     );
@@ -1227,7 +1267,7 @@ function renderAccessoryCircular(stats, makeWidget) {
         spacer(),
         column(
           [
-            mono(`${stats.available}/${stats.total}`, 16, tone.color, "bold", { minScale: 0.6 }),
+            mono(`${stats.available}/${stats.total}`, 17, tone.color, "bold", { minScale: 0.6 }),
             text("可用", 10, C.secondary, "medium"),
           ],
           { alignItems: "center", gap: 1 }

@@ -111,11 +111,12 @@ const dot = (size, color) => symbol("circle.fill", size, color);
 const hDivider = (color = C.borderSoft) => row([spacer()], { height: 1, backgroundColor: color });
 const vDivider = (height = 22, color = C.borderSoft) => column([spacer()], { width: 1, height, backgroundColor: color });
 
-const pill = (label, color, bg, size = 8.5, useMono = false) =>
-  row([(useMono ? mono : text)(label, size, color, "semibold")], {
-    padding: [2, 5, 2, 5],
+const pill = (label, color, bg, size = 10, useMono = false, weight = "bold", props = {}) =>
+  row([(useMono ? mono : text)(label, size, color, weight)], {
+    padding: [2, 6, 2, 6],
     backgroundColor: bg,
-    borderRadius: 4,
+    borderRadius: 6,
+    ...props,
   });
 
 const card = (children, props = {}) =>
@@ -123,7 +124,7 @@ const card = (children, props = {}) =>
     backgroundColor: C.surface,
     borderColor: C.border,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 14,
     ...props,
   });
 
@@ -603,10 +604,10 @@ function usageBarChart(usage, height = 30, gap = 2, barRadius = 1) {
 function kpiCell(label, value, color = C.ink) {
   return column(
     [
-      text(label, 8.5, C.muted, "medium"),
-      mono(value, 12.5, color, "bold", { minScale: 0.65 }),
+      text(label, 10, C.muted, "medium"),
+      mono(value, 14.5, color, "bold", { minScale: 0.65 }),
     ],
-    { flex: 1, height: 28, alignItems: "center", gap: 1 },
+    { flex: 1, height: 32, alignItems: "center", gap: 1 },
   );
 }
 
@@ -636,76 +637,97 @@ function kpiStrip(state) {
       row(
         [
           kpiCell("并发", concVal, concColor),
-          vDivider(22),
+          vDivider(24),
           kpiCell("RPM", fmtNum(state.live.rpm), state.live.rpm > 0 ? C.ink : C.secondary),
-          vDivider(22),
+          vDivider(24),
           kpiCell("TPM", fmtNum(state.live.tpm), state.live.tpm > 0 ? C.ink : C.secondary),
-          vDivider(22),
+          vDivider(24),
           kpiCell(fourthLabel, fourthVal, fourthColor),
         ],
-        { height: 28, gap: 2 },
+        { height: 32, gap: 2 },
       ),
     ],
-    { padding: [6, 4, 6, 4], borderRadius: 10 },
+    { padding: [5, 4, 5, 4], borderRadius: 12 },
   );
 }
 
-function quotaRowCompact(q, showSubline = true) {
-  const bar = progressBar(q.ratio, q.tone.bar, 4);
-  if (!showSubline) {
-    return column(
-      [
-        row(
-          [
-            dot(5, q.scope.key ? q.scope.color : C.secondary),
-            text(q.compactTitle, 9, C.ink, "medium", { minScale: 0.65 }),
-            q.resetCompact ? mono(q.resetCompact, 7.5, C.muted, "regular", { minScale: 0.65 }) : null,
-            spacer(),
-            mono(q.pairText, 8, C.secondary, "regular", { minScale: 0.65 }),
-            mono(q.pctLabel, 9, q.tone.color, "bold"),
-          ],
-          { gap: 3 },
-        ),
-        bar,
-      ],
-      { gap: 3 },
-    );
-  }
+function quotaRowSmall(q) {
   const topLine = row(
     [
-      dot(5, q.scope.key ? q.scope.color : C.secondary),
-      text(q.compactTitle, 9.5, C.ink, "medium", { minScale: 0.7 }),
+      dot(6, q.scope.key ? q.scope.color : C.secondary),
+      text(q.compactTitle, 11.5, C.ink, "semibold", { minScale: 0.7 }),
       spacer(),
-      q.resetCompact ? mono(q.resetCompact, 8, C.muted) : null,
-      mono(q.pctLabel, 9.5, q.tone.color, "bold"),
+      mono(q.pctLabel, 12.5, q.tone.color, "bold"),
     ],
     { gap: 4 },
   );
+  const bar = progressBar(q.ratio, q.tone.bar, 5);
   const subLine = row(
     [
-      mono(q.spacedPairText, 8.5, C.secondary),
+      mono(q.spacedPairText, 10, C.secondary, "regular", { minScale: 0.7 }),
       spacer(),
-      q.remStr ? mono(`剩 ${q.remStr}`, 8, C.muted) : null,
+      q.resetCompact ? mono(q.resetCompact, 10, C.muted) : null,
     ],
     { gap: 4 },
   );
   return column([topLine, bar, subLine], { gap: 2 });
 }
 
-function quotaRowWide(q, barHeight = 5) {
-  const metaParts = [q.spacedPairText];
-  if (q.remStr) metaParts.push(`剩 ${q.remStr}`);
-  if (q.resetFull) metaParts.push(q.resetFull);
+function quotaRowMedium(q, showSubline = true) {
+  const bar = progressBar(q.ratio, q.tone.bar, 4.5);
+  if (!showSubline) {
+    return column(
+      [
+        row(
+          [
+            dot(5.5, q.scope.key ? q.scope.color : C.secondary),
+            text(q.compactTitle, 11, C.ink, "semibold", { minScale: 0.65 }),
+            spacer(),
+            mono(q.pairText, 10, C.secondary, "regular", { minScale: 0.65 }),
+            mono(q.pctLabel, 11.5, q.tone.color, "bold"),
+          ],
+          { gap: 4 },
+        ),
+        bar,
+      ],
+      { gap: 2.5 },
+    );
+  }
+  const topLine = row(
+    [
+      dot(5.5, q.scope.key ? q.scope.color : C.secondary),
+      text(q.compactTitle, 11.5, C.ink, "semibold", { minScale: 0.7 }),
+      spacer(),
+      mono(q.pctLabel, 12, q.tone.color, "bold"),
+    ],
+    { gap: 4 },
+  );
+  const subLine = row(
+    [
+      mono(q.pairText, 10, C.secondary, "regular", { minScale: 0.7 }),
+      spacer(),
+      q.resetCompact ? mono(q.resetCompact, 10, C.muted) : null,
+    ],
+    { gap: 4 },
+  );
+  return column([topLine, bar, subLine], { gap: 2 });
+}
+
+function quotaRowWide(q, barHeight = 5.5) {
+  const metaParts = [q.spacedPairText, q.resetCompact].filter(Boolean);
 
   return column(
     [
       row(
         [
-          pill(q.scope.badge, q.scope.color, q.scope.bg, 7.5),
-          text(q.winLabel, 9.5, C.ink, "semibold"),
+          pill(q.scope.badge, q.scope.color, q.scope.bg, 9.5, true, "bold", {
+            padding: [2, 5, 2, 5],
+            borderRadius: 5,
+          }),
+          text(q.winLabel, 11.5, C.ink, "semibold"),
           spacer(),
-          mono(metaParts.join(" · "), 8.5, C.secondary, "regular", { minScale: 0.65 }),
-          mono(q.pctLabel, 10, q.tone.color, "bold"),
+          mono(metaParts.join(" · "), 10.5, C.secondary, "regular", { minScale: 0.65 }),
+          mono(q.pctLabel, 12.5, q.tone.color, "bold"),
         ],
         { gap: 5 },
       ),
@@ -715,7 +737,7 @@ function quotaRowWide(q, barHeight = 5) {
   );
 }
 
-function quotasCard(state, maxRows = 4, barHeight = 5) {
+function quotasCard(state, maxRows = 4, barHeight = 5.5) {
   const shown = state.quotas.slice(0, maxRows);
   const extra = Math.max(0, state.quotas.length - shown.length);
 
@@ -723,12 +745,12 @@ function quotasCard(state, maxRows = 4, barHeight = 5) {
     return card(
       [
         row([
-          text("额度窗口", 9.5, C.secondary, "semibold"),
+          text("额度窗口", 11.5, C.secondary, "semibold"),
           spacer(),
-          text("未配置额度上限", 9, C.muted),
+          text("未配置额度上限", 10.5, C.muted),
         ]),
       ],
-      { padding: [8, 10, 8, 10], borderRadius: 10 },
+      { padding: [9, 12, 9, 12], borderRadius: 14 },
     );
   }
 
@@ -736,18 +758,18 @@ function quotasCard(state, maxRows = 4, barHeight = 5) {
     [
       extra > 0
         ? row([
-            text("额度窗口", 9, C.secondary, "semibold"),
+            text("额度窗口", 11, C.secondary, "semibold"),
             spacer(),
-            mono(`+${extra} 项`, 8, C.muted),
+            mono(`+${extra} 项`, 10, C.muted),
           ])
         : null,
       ...shown.map(q => quotaRowWide(q, barHeight)),
     ],
-    { padding: [7, 10, 7, 10], gap: 5, borderRadius: 10 },
+    { padding: [7, 12, 7, 12], gap: 5, borderRadius: 14 },
   );
 }
 
-function trendCard(state, chartHeight = 32, barGap = 3) {
+function trendCard(state, chartHeight = 24, barGap = 3) {
   if (!state.usage) {
     const reason = state.usageStatus === "forbidden" ? "未开启 usage 权限" : "24h 用量暂不可用";
     const rpmCap = state.live.rpmLimit > 0 ? `${fmtNum(state.live.rpmLimit)} RPM` : "RPM 不限";
@@ -755,16 +777,16 @@ function trendCard(state, chartHeight = 32, barGap = 3) {
     return card(
       [
         row([
-          text("24h 流量趋势", 9.5, C.secondary, "semibold"),
+          text("24h 流量趋势", 11.5, C.secondary, "semibold"),
           spacer(),
-          pill(reason, C.muted, C.surfaceAlt, 8),
+          pill(reason, C.muted, C.surfaceAlt, 10, false, "semibold"),
         ]),
         row([
-          mono(`限流配置: ${rpmCap} · ${tpmCap}`, 8.5, C.muted),
+          mono(`限流配置: ${rpmCap} · ${tpmCap}`, 10, C.muted),
           spacer(),
         ]),
       ],
-      { padding: [8, 10, 8, 10], gap: 4, borderRadius: 10 },
+      { padding: [8, 12, 8, 12], gap: 4, borderRadius: 14 },
     );
   }
 
@@ -780,35 +802,34 @@ function trendCard(state, chartHeight = 32, barGap = 3) {
     [
       row(
         [
-          text("24h 趋势", 9.5, C.secondary, "semibold"),
+          text("24h 趋势", 11.5, C.secondary, "semibold"),
           spacer(),
-          mono(stats, 8.5, C.ink, "medium", { minScale: 0.65 }),
+          mono(stats, 10.5, C.ink, "medium", { minScale: 0.65 }),
         ],
         { gap: 6 },
       ),
       usageBarChart(u, chartHeight, barGap, 2),
       row([
-        mono("-24h", 7.5, C.muted),
+        mono("-24h", 9.5, C.muted),
         spacer(),
-        mono("-12h", 7.5, C.muted),
+        mono("-12h", 9.5, C.muted),
         spacer(),
-        mono("现在", 7.5, C.muted),
+        mono("现在", 9.5, C.muted),
       ]),
     ],
-    { padding: [7, 10, 6, 10], gap: 4, borderRadius: 10 },
+    { padding: [7, 12, 6, 12], gap: 4, borderRadius: 14 },
   );
 }
 
 function requestRowCompact(item) {
   return row(
     [
-      dot(5, item.tone),
-      mono(item.statusLabel, 8.5, item.tone, "semibold"),
-      mono(item.compactModel, 9, C.ink, "regular", { minScale: 0.65 }),
+      dot(5.5, item.tone),
+      mono(item.statusLabel, 10.5, item.tone, "semibold"),
+      mono(item.compactModel, 10.5, C.ink, "regular", { minScale: 0.65 }),
       spacer(),
-      mono(fmtDuration(item.durationMs), 8.5, C.secondary),
-      mono(fmtUsd(item.costUsd, "compact"), 8.5, C.ink, "semibold"),
-      mono(item.ago, 8, C.muted),
+      mono(fmtDuration(item.durationMs), 10.5, C.secondary),
+      mono(fmtUsd(item.costUsd, "compact"), 10.5, C.ink, "semibold"),
     ],
     { gap: 5 },
   );
@@ -825,22 +846,27 @@ function requestRowDetailed(item) {
     [
       row(
         [
-          dot(5, item.tone),
-          mono(item.statusLabel, 9, item.tone, "semibold"),
-          item.proto.key ? pill(item.proto.badge, item.proto.color, item.proto.bg, 7.5) : null,
-          mono(item.fullModel, 9.5, C.ink, "semibold", { minScale: 0.65 }),
+          dot(5.5, item.tone),
+          mono(item.statusLabel, 11, item.tone, "semibold"),
+          item.proto.key
+            ? pill(item.proto.badge, item.proto.color, item.proto.bg, 9.5, true, "bold", {
+                padding: [1.5, 5, 1.5, 5],
+                borderRadius: 4,
+              })
+            : null,
+          mono(item.fullModel, 11.5, C.ink, "semibold", { minScale: 0.65 }),
           spacer(),
-          mono(fmtUsd(item.costUsd, "compact"), 9.5, C.ink, "bold"),
-          mono(item.ago, 8.5, C.muted),
+          mono(fmtUsd(item.costUsd, "compact"), 11.5, C.ink, "bold"),
+          mono(item.ago, 10.5, C.muted),
         ],
         { gap: 5 },
       ),
       row([
-        mono(detailParts || "—", 8.5, C.secondary, "regular", { minScale: 0.7 }),
+        mono(detailParts || "—", 10.5, C.secondary, "regular", { minScale: 0.7 }),
         spacer(),
       ]),
     ],
-    { gap: 2 },
+    { gap: 3 },
   );
 }
 
@@ -859,32 +885,34 @@ function mediumFallbackRightPanel(state) {
   return card(
     [
       row([
-        text("实时负载", 10, C.secondary, "semibold"),
+        text("实时负载", 11.5, C.secondary, "semibold"),
         spacer(),
-        pill(statusTag, C.blue, C.blueBg, 8),
+        pill(statusTag, C.blue, C.blueBg, 10, false, "semibold"),
       ]),
-      row([
-        mono(fmtNum(live.rpm), 20, C.ink, "bold"),
-        text("RPM", 9, C.muted, "semibold"),
-        spacer(),
-      ], { gap: 4, alignItems: "end" }),
+      row(
+        [
+          mono(fmtNum(live.rpm), 22, C.ink, "bold"),
+          text("RPM", 11, C.muted, "semibold"),
+          spacer(),
+        ],
+        { gap: 4, alignItems: "end" },
+      ),
       spacer(),
       column(
         [
-          row([text("并发", 8.5, C.muted), spacer(), mono(concStr, 8.5, C.ink, "semibold")]),
-          row([text("RPM 额", 8.5, C.muted), spacer(), mono(rpmCapStr, 8.5, C.secondary)]),
-          row([text("TPM 额", 8.5, C.muted), spacer(), mono(tpmCapStr, 8.5, C.secondary)]),
+          row([text("并发", 10.5, C.muted), spacer(), mono(concStr, 10.5, C.ink, "semibold")]),
+          row([text("RPM 额", 10.5, C.muted), spacer(), mono(rpmCapStr, 10.5, C.secondary)]),
+          row([text("TPM 额", 10.5, C.muted), spacer(), mono(tpmCapStr, 10.5, C.secondary)]),
         ],
         { gap: 3 },
       ),
-      spacer(),
       row([
-        mono(state.protocols.length ? state.protocols.map(p => p.toUpperCase()).join("/") : "KEY", 8, C.muted),
+        mono(state.protocols.length ? state.protocols.map(p => p.toUpperCase()).join("/") : "KEY", 10, C.muted),
         spacer(),
-        timeDate(state.updatedIso, 8, C.muted),
+        timeDate(state.updatedIso, 10, C.muted),
       ]),
     ],
-    { flex: 10, padding: [8, 10, 8, 10], gap: 3 },
+    { flex: 10, padding: [11, 12, 11, 12], gap: 4, borderRadius: "auto" },
   );
 }
 
@@ -894,10 +922,10 @@ function renderSmall(state) {
   const badge = concurrencyBadge(state.concurrency, state.keyStatus, true);
   const topBar = row(
     [
-      dot(6, overallDotColor(state)),
-      text(state.title, 12.5, C.ink, "semibold", { minScale: 0.7 }),
+      dot(7, overallDotColor(state)),
+      text(state.title, 15, C.ink, "bold", { minScale: 0.7 }),
       spacer(),
-      pill(badge.label, badge.color, badge.bg, 8.5, true),
+      pill(badge.label, badge.color, badge.bg, 11, true, "bold", { padding: [2, 7, 2, 7] }),
     ],
     { gap: 5 },
   );
@@ -905,24 +933,35 @@ function renderSmall(state) {
   let middle;
   const shown = state.quotas.slice(0, 2);
   if (shown.length >= 2) {
-    middle = column([quotaRowCompact(shown[0], true), quotaRowCompact(shown[1], true)], { gap: 5 });
+    middle = column([quotaRowSmall(shown[0]), quotaRowSmall(shown[1])], { gap: 7 });
   } else if (shown.length === 1) {
     const q = shown[0];
     middle = column(
       [
-        row([
-          dot(5, q.scope.key ? q.scope.color : C.secondary),
-          text(q.title, 10, C.secondary, "semibold"),
-          spacer(),
-          q.resetCompact ? mono(q.resetCompact, 8.5, C.muted) : null,
-        ], { gap: 4 }),
-        row([
-          mono(q.pct !== null ? q.pctLabel : fmtMeter(q.used, q.meter, "hero"), 22, q.pct !== null ? q.tone.color : C.ink, "bold"),
-          spacer(),
-          mono(q.pairText, 9, C.secondary),
-        ], { gap: 4, alignItems: "end" }),
-        progressBar(q.ratio, q.tone.bar, 5),
-        q.remStr ? mono(`剩余 ${q.remStr}`, 8.5, C.muted) : null,
+        row(
+          [
+            dot(6, q.scope.key ? q.scope.color : C.secondary),
+            text(q.title, 11.5, C.secondary, "semibold", { minScale: 0.7 }),
+            spacer(),
+            q.remStr ? mono(`剩 ${q.remStr}`, 10.5, C.muted) : null,
+          ],
+          { gap: 4 },
+        ),
+        mono(
+          q.pct !== null ? q.pctLabel : fmtMeter(q.used, q.meter, "hero"),
+          24,
+          q.pct !== null ? q.tone.color : C.ink,
+          "bold",
+        ),
+        progressBar(q.ratio, q.tone.bar, 5.5),
+        row(
+          [
+            mono(q.spacedPairText, 11, C.secondary, "regular", { minScale: 0.7 }),
+            spacer(),
+            q.resetCompact ? mono(q.resetCompact, 10.5, C.muted) : null,
+          ],
+          { gap: 4 },
+        ),
       ],
       { gap: 4 },
     );
@@ -931,26 +970,29 @@ function renderSmall(state) {
     middle = column(
       [
         row([
-          text("24h 消费", 9.5, C.secondary, "semibold"),
+          text("24h 消费", 11.5, C.secondary, "semibold"),
           spacer(),
-          pill(u.successLabel, u.successTone.color, u.successTone.bg, 8, true),
+          mono(fmtNum(u.totalTokens), 10.5, C.muted),
         ]),
-        mono(fmtUsd(u.totalCost, "hero"), 22, C.ink, "bold"),
-        mono(`${fmtNum(u.totalRequests)} 次 · ${fmtNum(u.totalTokens)}`, 9, C.secondary),
+        mono(fmtUsd(u.totalCost, "hero"), 24, C.ink, "bold"),
+        mono(`${fmtNum(u.totalRequests)}次 · ${u.successLabel}`, 11, C.secondary, "medium"),
       ],
-      { gap: 4 },
+      { gap: 5 },
     );
   } else {
     middle = column(
       [
-        text("实时负载", 9.5, C.secondary, "semibold"),
-        row([
-          mono(fmtNum(state.live.rpm), 22, C.ink, "bold"),
-          text("RPM", 10, C.muted, "semibold"),
-        ], { gap: 4, alignItems: "end" }),
-        mono(`TPM ${fmtNum(state.live.tpm)}`, 9, C.secondary),
+        text("实时负载", 11.5, C.secondary, "semibold"),
+        row(
+          [
+            mono(fmtNum(state.live.rpm), 24, C.ink, "bold"),
+            text("RPM", 11.5, C.muted, "semibold"),
+          ],
+          { gap: 5, alignItems: "end" },
+        ),
+        mono(`TPM ${fmtNum(state.live.tpm)}`, 11, C.secondary),
       ],
-      { gap: 4 },
+      { gap: 5 },
     );
   }
 
@@ -960,25 +1002,25 @@ function renderSmall(state) {
       ? `P50 ${fmtDuration(state.usage.latestP50)}`
       : `TPM ${fmtNum(state.live.tpm)}`;
   } else if (state.usage) {
-    footerLeft = `${fmtUsd(state.usage.totalCost, "compact")} · ${fmtNum(state.usage.totalRequests)}`;
+    footerLeft = `24h ${fmtUsd(state.usage.totalCost, "compact")}`;
   } else {
     footerLeft = `TPM ${fmtNum(state.live.tpm)}`;
   }
 
   const footer = row(
     [
-      mono(footerLeft, 9, C.secondary, "medium"),
+      mono(footerLeft, 11, C.secondary, "semibold"),
       spacer(),
-      mono(`${fmtNum(state.live.rpm)} RPM`, 9, state.live.rpm > 0 ? C.ink : C.muted, "semibold"),
+      mono(`${fmtNum(state.live.rpm)} RPM`, 11, state.live.rpm > 0 ? C.ink : C.secondary, "bold"),
     ],
     { gap: 4 },
   );
 
   return {
     backgroundColor: C.bg,
-    padding: 10,
+    padding: 15,
     children: [
-      column([topBar, spacer(), middle, spacer(), hDivider(), footer], { flex: 1, gap: 3 }),
+      column([topBar, middle, spacer(), hDivider(), footer], { flex: 1, gap: 6 }),
     ],
   };
 }
@@ -991,43 +1033,46 @@ function renderMedium(state) {
   if (shown.length === 0) {
     quotaBody = column(
       [
-        text("额度窗口", 9, C.muted, "medium"),
-        text("无额度限制", 12, C.ink, "semibold"),
-        mono(state.protocols.length ? state.protocols.map(p => p.toUpperCase()).join(" · ") : "所有协议可用", 8.5, C.secondary),
+        text("额度窗口", 10.5, C.muted, "medium"),
+        text("无额度限制", 14, C.ink, "semibold"),
+        mono(
+          state.protocols.length ? state.protocols.map(p => p.toUpperCase()).join(" · ") : "所有协议可用",
+          10,
+          C.secondary,
+        ),
       ],
-      { gap: 3 },
+      { gap: 4 },
     );
   } else if (shown.length <= 2) {
-    quotaBody = column(shown.map(q => quotaRowCompact(q, true)), { gap: 5 });
+    quotaBody = column(shown.map(q => quotaRowMedium(q, true)), { gap: 5 });
   } else {
-    quotaBody = column(shown.map(q => quotaRowCompact(q, false)), { gap: 4 });
+    quotaBody = column(shown.map(q => quotaRowMedium(q, false)), { gap: 5 });
   }
 
   const leftPanel = card(
     [
       row(
         [
-          dot(6, overallDotColor(state)),
-          text(state.title, 12, C.ink, "semibold", { minScale: 0.7 }),
+          dot(6.5, overallDotColor(state)),
+          text(state.title, 14, C.ink, "bold", { minScale: 0.7 }),
           spacer(),
-          pill(badge.label, badge.color, badge.bg, 8, true),
+          pill(badge.label, badge.color, badge.bg, 10.5, true, "bold", { padding: [2, 6, 2, 6] }),
         ],
         { gap: 4 },
       ),
-      spacer(),
       quotaBody,
       spacer(),
       hDivider(),
       row(
         [
-          row([text("RPM", 8, C.muted, "medium"), mono(fmtNum(state.live.rpm), 9.5, C.ink, "semibold")], { gap: 3 }),
+          row([text("RPM", 10, C.muted, "medium"), mono(fmtNum(state.live.rpm), 11.5, C.ink, "bold")], { gap: 4 }),
           spacer(),
-          row([text("TPM", 8, C.muted, "medium"), mono(fmtNum(state.live.tpm), 9.5, C.ink, "semibold")], { gap: 3 }),
+          row([text("TPM", 10, C.muted, "medium"), mono(fmtNum(state.live.tpm), 11.5, C.ink, "bold")], { gap: 4 }),
         ],
         { gap: 4 },
       ),
     ],
-    { flex: 11, padding: [8, 10, 8, 10], gap: 3 },
+    { flex: 11, padding: [11, 12, 11, 12], gap: 4, borderRadius: "auto" },
   );
 
   let rightPanel;
@@ -1042,29 +1087,31 @@ function renderMedium(state) {
     rightPanel = card(
       [
         row([
-          text("24h 流量", 10, C.secondary, "semibold"),
+          text("24h 流量", 11.5, C.secondary, "semibold"),
           spacer(),
-          pill(u.successLabel, u.successTone.color, u.successTone.bg, 8, true),
+          pill(u.successLabel, u.successTone.color, u.successTone.bg, 10.5, true, "bold", {
+            padding: [2, 6, 2, 6],
+          }),
         ]),
         column(
           [
-            mono(heroValue, 19, C.ink, "bold"),
-            mono(subMetric, 8.5, C.secondary),
+            mono(heroValue, 23, C.ink, "bold"),
+            mono(subMetric, 10.5, C.secondary),
           ],
-          { gap: 1 },
+          { gap: 2 },
         ),
         spacer(),
-        usageBarChart(u, 30, 2, 1),
+        usageBarChart(u, 28, 2, 1),
         row(
           [
-            mono(p50Str, 8, C.muted),
+            mono(p50Str, 10, C.muted),
             spacer(),
-            timeDate(state.updatedIso, 8, C.muted),
+            timeDate(state.updatedIso, 10, C.muted),
           ],
           { gap: 4 },
         ),
       ],
-      { flex: 10, padding: [8, 10, 8, 10], gap: 3 },
+      { flex: 10, padding: [11, 12, 11, 12], gap: 4, borderRadius: "auto" },
     );
   } else {
     rightPanel = mediumFallbackRightPanel(state);
@@ -1072,8 +1119,8 @@ function renderMedium(state) {
 
   return {
     backgroundColor: C.bg,
-    padding: 10,
-    children: [row([leftPanel, rightPanel], { flex: 1, gap: 8 })],
+    padding: 11,
+    children: [row([leftPanel, rightPanel], { flex: 1, gap: 9 })],
   };
 }
 
@@ -1081,25 +1128,28 @@ function renderLarge(state) {
   const badge = concurrencyBadge(state.concurrency, state.keyStatus, false);
   const protoTags = state.protocols.slice(0, 3).map(p => {
     const m = scopeMeta(p);
-    return pill(m.badge, m.color, m.bg, 7.5);
+    return pill(m.badge, m.color, m.bg, 9.5, true, "bold", { padding: [2, 5, 2, 5], borderRadius: 5 });
   });
 
   const header = row(
     [
       dot(7, overallDotColor(state)),
-      text(state.title, 13.5, C.ink, "bold", { minScale: 0.75 }),
+      text(state.title, 16, C.ink, "bold", { minScale: 0.75 }),
       ...protoTags,
       spacer(),
-      pill(badge.label, badge.color, badge.bg, 8.5, true),
+      pill(badge.label, badge.color, badge.bg, 11, true, "bold", { padding: [2, 7, 2, 7] }),
     ],
     { gap: 5 },
   );
 
-  const maxQuotas = 4;
-  const shownQuotasCount = Math.min(state.quotas.length, maxQuotas);
   const requestsDisabled = state.requestsStatus === "forbidden" || state.requestsStatus === "error";
-  const maxReqRows = shownQuotasCount >= 4 ? 2 : shownQuotasCount === 3 ? 3 : 4;
-  const chartHeight = requestsDisabled ? 46 : 30;
+  const maxQuotas = requestsDisabled ? 4 : 3;
+  const shownQuotasCount = Math.min(state.quotas.length, maxQuotas);
+  const hasExtraQuotas = state.quotas.length > maxQuotas;
+  const maxReqRows = shownQuotasCount >= 3 ? (hasExtraQuotas ? 1 : 2) : 3;
+  const chartHeight = requestsDisabled
+    ? (shownQuotasCount >= 4 && state.requestsStatus === "forbidden" ? 24 : 42)
+    : (shownQuotasCount >= 3 ? 18 : 24);
 
   let requestsSection;
   if (state.requestsStatus === "ok") {
@@ -1111,26 +1161,26 @@ function renderLarge(state) {
     requestsSection = card(
       [
         row([
-          text("最近请求", 9.5, C.secondary, "semibold"),
+          text("最近请求", 11.5, C.secondary, "semibold"),
           spacer(),
-          mono(ttfbText, 8, C.muted),
+          mono(ttfbText, 10, C.muted),
         ]),
         ...(rows.length
           ? rows.map(requestRowCompact)
-          : [text("暂无近期请求记录", 9, C.muted)]),
+          : [text("暂无近期请求记录", 10.5, C.muted)]),
       ],
-      { padding: [7, 10, 7, 10], gap: 3, borderRadius: 10 },
+      { padding: [7, 12, 7, 12], gap: 3, borderRadius: 14 },
     );
   } else if (state.requestsStatus === "forbidden") {
     requestsSection = card(
       [
         row([
-          text("最近请求", 9.5, C.secondary, "semibold"),
+          text("最近请求", 11.5, C.secondary, "semibold"),
           spacer(),
-          text("未开启 requests 权限", 8.5, C.muted),
+          text("未开启 requests 权限", 10, C.muted),
         ]),
       ],
-      { padding: [7, 10, 7, 10], borderRadius: 10 },
+      { padding: [7, 12, 7, 12], borderRadius: 14 },
     );
   } else {
     requestsSection = null;
@@ -1138,30 +1188,29 @@ function renderLarge(state) {
 
   const footer = row(
     [
-      mono(state.host || "ClaudeProxy", 8, C.muted),
+      mono(state.host || "ClaudeProxy", 10, C.muted),
       spacer(),
-      text("更新", 8, C.muted),
-      timeDate(state.updatedIso, 8, C.muted),
+      timeDate(state.updatedIso, 10, C.muted),
     ],
-    { gap: 3 },
+    { gap: 4 },
+  );
+
+  const body = column(
+    [
+      header,
+      kpiStrip(state),
+      quotasCard(state, maxQuotas, 5),
+      trendCard(state, chartHeight, 3),
+      requestsSection,
+    ],
+    { gap: 5.5 },
   );
 
   return {
     backgroundColor: C.bg,
-    padding: 11,
+    padding: [16, 16, 14, 16],
     children: [
-      column(
-        [
-          header,
-          kpiStrip(state),
-          quotasCard(state, maxQuotas, 5),
-          trendCard(state, chartHeight, 3),
-          requestsSection,
-          spacer(),
-          footer,
-        ],
-        { flex: 1, gap: 5 },
-      ),
+      column([body, spacer(), footer], { flex: 1, gap: 2 }),
     ],
   };
 }
@@ -1170,30 +1219,32 @@ function renderExtraLarge(state) {
   const badge = concurrencyBadge(state.concurrency, state.keyStatus, false);
   const protoTags = state.protocols.slice(0, 4).map(p => {
     const m = scopeMeta(p);
-    return pill(m.badge, m.color, m.bg, 8);
+    return pill(m.badge, m.color, m.bg, 10, true, "bold", { padding: [2, 6, 2, 6], borderRadius: 5 });
   });
 
   const header = row(
     [
-      dot(7, overallDotColor(state)),
-      text(state.title, 15, C.ink, "bold"),
+      dot(7.5, overallDotColor(state)),
+      text(state.title, 17, C.ink, "bold"),
       ...protoTags,
-      state.host ? mono(state.host, 9, C.muted) : null,
+      state.host ? mono(state.host, 11, C.muted) : null,
       spacer(),
-      pill(badge.label, badge.color, badge.bg, 9, true),
-      row([text("更新", 8.5, C.muted), timeDate(state.updatedIso, 8.5, C.muted)], { gap: 3 }),
+      pill(badge.label, badge.color, badge.bg, 11, true, "bold", { padding: [2, 7, 2, 7] }),
+      row([text("更新", 10.5, C.muted), timeDate(state.updatedIso, 10.5, C.muted)], { gap: 4 }),
     ],
-    { gap: 6 },
+    { gap: 7 },
   );
+
+  const xlChartHeight = state.quotas.length >= 5 ? 28 : state.quotas.length >= 4 ? 36 : 44;
 
   const leftCol = column(
     [
       kpiStrip(state),
-      quotasCard(state, 5, 5),
-      trendCard(state, 44, 3),
+      quotasCard(state, 5, 5.5),
+      trendCard(state, xlChartHeight, 3),
       spacer(),
     ],
-    { flex: 11, gap: 7 },
+    { flex: 11, gap: 8 },
   );
 
   let rightChildren;
@@ -1211,12 +1262,14 @@ function renderExtraLarge(state) {
 
     rightChildren = [
       row([
-        text("最近请求", 10.5, C.ink, "semibold"),
+        text("最近请求", 12.5, C.ink, "semibold"),
         spacer(),
-        mono(ttfbText, 8.5, C.muted),
+        mono(ttfbText, 10.5, C.muted),
       ]),
       hDivider(C.border),
-      ...(listNodes.length ? listNodes : [spacer(), row([spacer(), text("暂无近期请求记录", 10, C.muted), spacer()]), spacer()]),
+      ...(listNodes.length
+        ? listNodes
+        : [spacer(), row([spacer(), text("暂无近期请求记录", 11, C.muted), spacer()]), spacer()]),
       spacer(),
     ];
   } else {
@@ -1226,21 +1279,21 @@ function renderExtraLarge(state) {
     const concCap = state.concurrency.limit > 0 ? `${state.concurrency.limit} 并发` : "不限";
     rightChildren = [
       row([
-        text("最近请求", 10.5, C.ink, "semibold"),
+        text("最近请求", 12.5, C.ink, "semibold"),
         spacer(),
-        pill("未开启", C.muted, C.surfaceAlt, 8),
+        pill("未开启", C.muted, C.surfaceAlt, 10, false, "semibold"),
       ]),
       hDivider(C.border),
       spacer(),
       column(
         [
-          text(reason, 10.5, C.secondary, "medium"),
-          row([text("RPM 上限", 9, C.muted), spacer(), mono(rpmCap, 9, C.ink)]),
-          row([text("TPM 上限", 9, C.muted), spacer(), mono(tpmCap, 9, C.ink)]),
-          row([text("并发上限", 9, C.muted), spacer(), mono(concCap, 9, C.ink)]),
-          state.timezone ? row([text("时区", 9, C.muted), spacer(), mono(state.timezone, 9, C.ink)]) : null,
+          text(reason, 12, C.secondary, "medium"),
+          row([text("RPM 上限", 11, C.muted), spacer(), mono(rpmCap, 11, C.ink)]),
+          row([text("TPM 上限", 11, C.muted), spacer(), mono(tpmCap, 11, C.ink)]),
+          row([text("并发上限", 11, C.muted), spacer(), mono(concCap, 11, C.ink)]),
+          state.timezone ? row([text("时区", 11, C.muted), spacer(), mono(state.timezone, 11, C.ink)]) : null,
         ],
-        { gap: 6 },
+        { gap: 7 },
       ),
       spacer(),
     ];
@@ -1248,16 +1301,19 @@ function renderExtraLarge(state) {
 
   const rightCol = card(rightChildren, {
     flex: 10,
-    padding: [9, 11, 9, 11],
+    padding: [11, 14, 11, 14],
     gap: 6,
-    borderRadius: 10,
+    borderRadius: 14,
   });
 
   return {
     backgroundColor: C.bg,
-    padding: 13,
+    padding: [18, 18, 16, 18],
     children: [
-      column([header, row([leftCol, rightCol], { flex: 1, gap: 10, alignItems: "start" })], { flex: 1, gap: 8 }),
+      column(
+        [header, row([leftCol, rightCol], { flex: 1, gap: 10, alignItems: "start" })],
+        { flex: 1, gap: 10 },
+      ),
     ],
   };
 }
@@ -1285,9 +1341,9 @@ function renderAccessoryRectangular(state) {
       spacer(),
       column(
         [
-          row([text(state.title, 11.5, C.ink, "bold"), spacer(), mono(rightMeta, 9.5, C.secondary, "semibold")], { gap: 4 }),
-          mono(line2, 10, C.ink, "medium"),
-          mono(line3, 9.5, C.secondary, "regular"),
+          row([text(state.title, 12.5, C.ink, "bold"), spacer(), mono(rightMeta, 10.5, C.secondary, "semibold")], { gap: 4 }),
+          mono(line2, 11, C.ink, "medium"),
+          mono(line3, 10.5, C.secondary, "regular"),
         ],
         { gap: 2 },
       ),
@@ -1334,7 +1390,7 @@ function renderAccessoryCircular(state) {
         column(
           [
             mono(main, 16, C.ink, "bold", { minScale: 0.6 }),
-            text(sub, 9, C.secondary, "semibold", { minScale: 0.7 }),
+            text(sub, 10, C.secondary, "semibold", { minScale: 0.7 }),
           ],
           { alignItems: "center", gap: 1 },
         ),
@@ -1428,7 +1484,7 @@ function renderError(family, title, info, updatedIso) {
           column(
             [
               mono(err.short, 14, C.ink, "bold", { minScale: 0.65 }),
-              text("Key", 9, C.secondary, "semibold"),
+              text("Key", 10, C.secondary, "semibold"),
             ],
             { alignItems: "center", gap: 1 },
           ),
@@ -1452,9 +1508,9 @@ function renderError(family, title, info, updatedIso) {
         spacer(),
         column(
           [
-            row([text(title, 11.5, C.ink, "bold"), spacer(), mono(err.short, 9.5, C.secondary, "semibold")], { gap: 4 }),
-            text(err.headline, 10, C.ink, "semibold"),
-            text(err.detail, 9, C.secondary, "regular"),
+            row([text(title, 12.5, C.ink, "bold"), spacer(), mono(err.short, 10.5, C.secondary, "semibold")], { gap: 4 }),
+            text(err.headline, 11, C.ink, "semibold"),
+            text(err.detail, 10, C.secondary, "regular"),
           ],
           { gap: 2 },
         ),
@@ -1466,35 +1522,40 @@ function renderError(family, title, info, updatedIso) {
   const isSmall = family === "systemSmall";
   return {
     backgroundColor: C.bg,
-    padding: isSmall ? 10 : 12,
+    padding: isSmall ? 11 : 12,
     children: [
       card(
         [
           row(
             [
-              dot(6, err.color),
-              text(title, isSmall ? 12 : 13, C.ink, "semibold"),
+              dot(7, err.color),
+              text(title, isSmall ? 14 : 15, C.ink, "bold", { minScale: 0.7 }),
               spacer(),
-              pill(err.badge, err.color, err.bg, 8.5, true),
+              pill(err.badge, err.color, err.bg, 10.5, true, "bold", { padding: [2, 7, 2, 7] }),
             ],
             { gap: 5 },
           ),
           spacer(),
           column(
             [
-              text(err.headline, isSmall ? 13 : 15, C.ink, "bold", { maxLines: 2 }),
-              text(err.detail, isSmall ? 9.5 : 10.5, C.secondary, "regular", { maxLines: 3 }),
+              text(err.headline, isSmall ? 14 : 16, C.ink, "bold", { maxLines: 2 }),
+              text(err.detail, isSmall ? 11 : 12, C.secondary, "regular", { maxLines: 3 }),
             ],
             { gap: 4 },
           ),
           spacer(),
           row([
-            mono(info.host || "ClaudeProxy", 8, C.muted),
+            mono(info.host || "ClaudeProxy", 10, C.muted),
             spacer(),
-            timeDate(updatedIso, 8, C.muted),
+            timeDate(updatedIso, 10, C.muted),
           ]),
         ],
-        { flex: 1, padding: [10, 12, 10, 12], gap: 6 },
+        {
+          flex: 1,
+          padding: isSmall ? [12, 13, 12, 13] : [14, 16, 14, 16],
+          gap: 6,
+          borderRadius: "auto",
+        },
       ),
     ],
   };
